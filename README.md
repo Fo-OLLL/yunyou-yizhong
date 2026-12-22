@@ -35,3 +35,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 底图采用 [Esri World Imagery · Vantor](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=118.57782,24.82235&level=18) 于 2025 年 7 月 8 日拍摄的影像，校界和道路参考[高德地图](https://www.amap.com/place/B0253016AF)。
 
 楼高、坡度和台阶数量根据实拍估算，部分建筑轮廓仍待核实。模型仅供观赏，请勿用于测绘或导航。
+## 版权声明
+
+© 版权所有，未经书面许可，不得使用、复制、修改或分发本项目。
+底图及地图数据的权利归各自提供方所有。
