@@ -4440,6 +4440,9 @@ const orchardPath=Array.from({length:116},(_,i)=>[orchardU(i-101),i-101]);
 gardenRoad([...orchardPath,[-124.8,16],[-124.7,18.5]],5,forkY,.082);
 const orchardRoadEnd=solid.length/3;
 // 从东侧入口向西量取各段坡道的起点和终点，楼体下方衔接相邻的地面。
+// W5 山墙和基座使用同一条边线，连廊挡墙在楼角略向内收。
+const w5={u:-84.6,v:55.8,width:60.5,depth:12.1};
+const w5Face=w5.u+w5.width/2,w5North=w5.v-w5.depth/2,w5South=w5.v+w5.depth/2;
 const dormWall=-54.5;
 const lanes=[
  {v:gymSteps.v,width:6,start:46,end:64},
@@ -4451,6 +4454,10 @@ const lanes=[
 function grade(u,v){
  // 连廊下不再生成长坡。W6 北侧的下层绿地在院墙处截止。
  const y=({start,end,wall})=>wall?mix(low,high,ease((-u-112)/4)):low+(high-low)*clamp((-u-start)/(end-start));
+ // 地形格距为 2 米，在墙内一个网格处收平，避免三角面越过墙脚。
+ if(v>=46&&v<=63.5&&u>=-58){
+  return mix(y(lanes[2]),low,clamp((v-46)/(w5North-46))*clamp((u+58)/2))
+ }
  if(u< -111&&v<=14)return mix(orchardY(v),high,ease((u-orchardU(v)-3.2)/Math.max(6,-114.2-orchardU(v))));
  for(let j=1;j<lanes.length;j++){
   const left=lanes[j-1],right=lanes[j];
@@ -4471,7 +4478,7 @@ function strip(from,to,left,right,color,lift=0){
   quad(surface(a,left,lift),surface(a,right,lift),surface(b,right,lift),surface(b,left,lift),color)
  }
 }
-const sections=[-45,...lanes.flatMap(({v})=>[v-6,v+6]).filter(v=>v> -45),127];
+const sections=[-45,...lanes.flatMap(({v})=>[v-6,v+6]).filter(v=>v> -45),46,w5North,127].sort((a,b)=>a-b);
 for(let j=1;j<sections.length;j++){
  const a=sections[j-1],b=sections[j];
  strip(-120,-44,a,b,lawn);
@@ -4636,7 +4643,7 @@ box(2.22,high+3.25,10.57,5,.18,.78,ivory);
 sign(0,high+4.2,-6.58,4.6,.9,['翔美楼'],'#fff1c6','#814332',false,Math.PI);
 vents(high+14.32,2,0,3);
 westBlock(2,'翔美楼');
-for(const [id,u,v,w,d,roof] of [[5,-84.6,55.8,60.5,12.1,0x949997],[6,-81.7,83.2,57.8,12.2,0xe0c796],[7,-82.2,116.3,62.6,13.2,0x838d8d]]){
+for(const [id,u,v,w,d,roof] of [[5,w5.u,w5.v,w5.width,w5.depth,0x949997],[6,-81.7,83.2,57.8,12.2,0xe0c796],[7,-82.2,116.3,62.6,13.2,0x838d8d]]){
  orient(u,v);
  const top=storeys(w,d,id===5?high:low,6,3.34,Math.round(w/3.85),'dorm',roof);
  vents(top,2.3,-1,3);
@@ -5645,15 +5652,14 @@ finish('08 植被｜花果园、地理生物园与宿舍绿化');
  }
  const front=-52.8;
  platform(-116,front,23.1,38.85,stone);
- platform(-116,-46.6,46.5,63.6,lawn);
- platform(-116,dormWall,63.6,75.5,lawn);
+ platform(-116,-58,46.5,w5North,lawn);
+ platform(-116,w5Face,w5North,w5South,0xbcae98);
+ platform(-116,dormWall,w5South,75.5,lawn);
  // 内院从西侧到达连廊，东端在栏杆前收口。墙下与 W6 山墙前均为低位草坪。
  orient(-85.45,69.5);
  box(0,top+.012,0,60.9,.024,7.1,paving);
  box(0,top+.036,0,60.9,.028,5.6,road);
  for(const v of [-2.8,2.8])box(0,top+.05,v,60.9,.012,.1,ivory);
- orient(-53.09,55.05);
- box(0,top+.025,0,1.86,.05,16.7,paving);
  // 知行楼梯顶接门廊，18 级分成两跑，起步落在人行道上。
  const midV=31.5,step=(top-base-.05)/18,going=.37,landing=1.22;
  frame(...world(front,midV),theta+Math.PI/2);
@@ -5681,10 +5687,7 @@ finish('08 植被｜花果园、地理生物园与宿舍绿化');
  barrier(front-.13,36.2,2.5);
  barrier(-59.7,23.24,6.77,Math.PI/2);
  barrier(-58,38.7,5.07,Math.PI/2);
- barrier(-46.75,46.65,16.8);
- barrier(-57.8,46.65,11.05,Math.PI/2);
- barrier(dormWall-.15,63.45,-46.6-dormWall,Math.PI/2);
- barrier(dormWall-.15,63.45,11.9);
+ barrier(dormWall-.15,w5South,75.35-w5South);
  barrier(-115.85,75.35,115.7+dormWall,Math.PI/2);
  finish('07 庭园｜知行楼外梯与宿舍挡墙护栏');
  // 门框贴合知行楼略有偏转的端墙。
