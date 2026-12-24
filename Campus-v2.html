@@ -149,7 +149,7 @@ body.gaming> :not(#game,#view,#terrain,script,style){display:none!important}
 <button id="play" hidden>▶ 校园漫游</button>
 <button id="terrainMain" class="glass">地面高度图</button>
 <dialog id="terrain" aria-label="地面高度图">
-<header><button id="terrainAll">全校</button><button id="terrainWest">西区五条坡道</button><button id="terrainClear">清除基准点</button><a id="terrainSave" download="地面高度图.png">保存图片</a><button id="terrainClose">关闭</button></header>
+<header><button id="terrainAll">全校</button><button id="terrainWest">西区坡道与地台</button><button id="terrainClear">清除基准点</button><a id="terrainSave" download="地面高度图.png">保存图片</a><button id="terrainClose">关闭</button></header>
 <figure><canvas id="terrainCanvas" width="2160" height="1600"></canvas><i id="terrainMark" hidden></i></figure>
 <output id="terrainReading"></output>
 </dialog>
@@ -4052,7 +4052,7 @@ function sign(x,y,z,w,h,lines,fg,bg,vertical=false,angle=0){
  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#24170899';ctx.shadowOffsetY=3;
  if(vertical){let chars=[...lines[0]];ctx.font='bold '+Math.min(W*.82,H*.9/chars.length)+'px serif';chars.forEach((ch,j)=>ctx.fillText(ch,W/2,H*(.06+.88*(j+.5)/chars.length)))}
  else lines.forEach((str,k)=>{ctx.font='bold '+H*(lines.length===1?.76:k?.17:.49)+'px "Kaiti SC","STKaiti",serif';ctx.fillText(str,W/2,H*(lines.length===1?.51:k?.78:.39),W*.91)});
- const obj=new be(new Ln(w,h),new $n({map:new is(cv)}));obj.material.map.colorSpace=we;obj.position.set(...point(x,y,z));obj.rotation.y=Math.atan2(SN,C)+angle;e.add(obj)
+ const obj=new be(new Ln(w,h),new $n({map:new is(cv)}));obj.material.map.colorSpace=we;obj.position.set(...point(x,y,z));obj.rotation.y=Math.atan2(SN,C)+angle;e.add(obj);return obj
 }
 const ivory=0xeee7d8,stone=0xd2c4a9,trim=0xa89f8e,red=0xac5143,glass=0x437488,dark=0x374752,white=0xf9f6ee;
 frame(-79,-131,-2.90);
@@ -4113,22 +4113,10 @@ for(let a of [-1,1]){
  for(let k=0;k<3;k++)box(a*(1.57+k*2.12),1.93,29.57,2,.092,.12,0xffd544)
 }
 for(let k=0;k<3;k++)box(0,.24+k*.136,31.93-k*.47,17,.16,.51,stone)
-frame(60,-52,2.303);
-for(let j=0;j<20;j++){
- const y=.19+(j+1)*.153,z=-.8*j;
- box(0,y/2,z,10,y,.81,stone)
- box(0,y+.014,z,2.2,.05,.805,0x559ca6)
- box(0,y+.021,z+.387,2.18,.06,.055,0xb5e6e5)
- for(let x of [-4.87,-1.18,1.18,4.87]){
- box(x,y+.105,z,.22,.23,.82,ivory)
- if(j%2===0){box(x,y+.57,z,.19,1.1,.19,ivory);box(x,y+1.14,z,.29,.21,.29,stone)}
- }
-}
-for(let x of [-4.87,-1.18,1.18,4.87])for(let y of [.77,1.29])box(x,y+1.47,-7.6,.17,.16,16.18,ivory,0,.189)
-box(0,.11,2.27,10,.19,3.85,stone)
-box(0,1.57,-17,10,3.38,3.15,stone)
+// 校训石牌与四块石鼓相邻，面向地球仪广场。
+frame(46.6,-70.15,1.8245);
 for(let j=0;j<9;j++){
- const x=5.54+j*.75,z=-2.81+.047*(j-3)**2;
+ const x=(j-4)*.75,z=.022*(j-4)**2;
  box(x,1.87,z,.8,3.52,.45,trim);
  box(x,3.69,z,.82,.18,.52,stone);
  sign(x,1.99,z+.235,.71,3.07,[['校训四字箴','诚','诚以待人','严','严以律己','勤','勤学不辍','毅','坚毅笃行'][j]],'#f5dfa0','#a99b7c',true);
@@ -4137,7 +4125,7 @@ for(let j=0;j<9;j++){
 }
 for(const id of [35,49]){e.remove(p[id]);p[id].visible=false}
 const geo=new nn;geo.setAttribute('position',new Ae(new Float32Array(solid),3));geo.setAttribute('color',new Ae(new Float32Array(colors),3));geo.setIndex(inds);geo.computeVertexNormals();
-const add=new be(geo,new Pi({vertexColors:true,flatShading:true}));add.name='01 场地｜校门、球馆与流水阶';add.castShadow=add.receiveShadow=true;e.add(add);p.push(add);t.shadowMap.needsUpdate=true
+const add=new be(geo,new Pi({vertexColors:true,flatShading:true}));add.name='01 场地｜校门、球馆与校训石牌';add.castShadow=add.receiveShadow=true;e.add(add);p.push(add);t.shadowMap.needsUpdate=true
 {
 // 西区采用沿楼体的 u 轴和垂直于楼体的 v 轴。所有顶点均转换到场景坐标后参与碰撞检测。
 const theta=27.7*Math.PI/180,cs=Math.cos(theta),sn=Math.sin(theta);
@@ -4148,18 +4136,38 @@ const clamp=t=>Math.min(1,Math.max(0,t));
 const low=3.53,high=low+3;
 const ease=t=>{const f=clamp(t);return f*f*(3-2*f)};
 const mix=(a,b,t)=>a+(b-a)*t;
-const orchardY=v=>.46+(high-.46)*clamp((v+118)/132);
-const orchardU=v=>-112-12.8*ease((v+91)/61);
+// 园路和两侧绿地共用纵断面。保留圆岛标高，众言堂横路口留平段，往 W9 转缓。
+const gymSteps={v:-33.3,foot:-121.1,count:8,tread:.39,width:5.4};
+const westLift=7.22;
+function gardenFraction(v){
+ const circle=20/132,landing=(12.30-.46)/(high+westLift-.46);
+ if(v<=-98)return clamp((v+118)/132);
+ if(v< -36)return mix(circle,landing,(v+98)/62);
+ return mix(landing,1,clamp((v+30)/44))
+}
+const orchardY=v=>mix(.46,high,gardenFraction(v));
+const orchardU=v=>-112-12.8*ease((v+91)/55);
 const circleU=-112,circleV=-107.3;
-// 停车场长边两端分别向花果园、北门通道过渡。
+// 圆岛及两条支路取同一纵向标高。W1 西侧仅在路肩外衔接楼基。
+const forkY=(u,v)=>orchardY(v);
+function bankWeights(u,v){
+ const toe=orchardU(v)+3.9;
+ // 在红瓦楼的台基下收平，园路两侧留足缓冲，南端并入球馆边坡。
+ const shoulder=ease((u-toe)/Math.max(1.8,-108.9-toe));
+ const rise=ease((v+96)/8)*shoulder;
+ const south=ease((v+57)/12)*ease((u-toe)/3.65);
+ return [rise,south]
+}
+function orchardBank(u,v){
+ const [rise,south]=bankWeights(u,v);
+ return mix(mix(orchardY(v),3.2,rise),grade(u,v),south)
+}
 function northGrade(u,v){
- const shoulder=mix(-98,orchardU(v)+3.35,ease((v+112)/21));
- const west=mix(orchardY(v),3.2,ease((u-shoulder)/7.5)*ease((v+118)/13));
- const east=mix(.46,3.2,ease((v+161)/45)*ease((u+53)/17));
- if(u< -86)return mix(west,3.2,ease((u+96)/10)*ease((v+118)/2));
- return east
+ if(u< -86)return orchardY(v);
+ return mix(.46,3.2,ease((v+161)/45)*ease((u+53)/17))
 }
 solid.length=colors.length=inds.length=0;
+const treeRecords=[];
 function finish(name,id){
  const geometry=new nn;
  geometry.setAttribute('position',new Ae(new Float32Array(solid),3));
@@ -4168,6 +4176,7 @@ function finish(name,id){
  const part=new be(geometry,u);part.name=name;part.castShadow=part.receiveShadow=true;
  if(id===undefined)p.push(part);
  else{e.remove(p[id]);p[id].geometry.dispose();p[id]=part}
+ if(treeRecords.length)part.userData.treeRecords=treeRecords.splice(0);
  e.add(part);solid.length=colors.length=inds.length=0;
 }
 function quad(a,b,c,d,col){
@@ -4227,7 +4236,8 @@ function alignRoof(id,fromU,fromV,toU,toV,length,depth,angle){
 alignRoof(26,-83.36,-10.87,-82.9,-6.7,1.01,.935,.65);
 alignRoof(40,-83.36,-10.87,-82.9,-6.7,1.01,.935,.65);
 alignRoof(27,-83.91,26.04,-85.1,30.95,1.005,.94,1.15);
-shift(27,0,.06,0);
+shift(27,0,high-3.47,0);
+p[27].name='05 西区｜W4 知行楼';
 alignRoof(32,-162.41,31.79,-161.6,33.15,1.063,1.01,1.15);
 alignRoof(33,-136.41,111.62,-138.7,115.5,.92,1.01,-3.6);
 shift(32,0,high-3.47,0);
@@ -4340,6 +4350,10 @@ function fence(path,y){
 const northEdge=[[-99,-130],[-192,-111],[-194,-70],[-184,-39]];
 const southEdge=[[-151,90],[-167,93],[-196,94],[-196,121],[-189,140],[-184,170],[-162,182],[-126,186],[-98,186],[-88,187]];
 pad([...northEdge,[-129,-49],[-87,-84]],.46,lawn,[-145,-86]);
+const northPadEnd=solid.length/3;
+// 北门一端的草坪略低于路面，避免遮住路口铺装。
+for(let j=0;j<solid.length;j+=3)
+ if(solid[j+1]>0)solid[j+1]-=.10*ease((solid[j]+141)/32);
 pad([...southEdge,[-73,188],world(-120,135),world(-120,114),[-128,85]],high-.01,paving,[-148,133]);
 fence(northEdge,.46);fence(southEdge,high);
 // 教师宿舍前沿北门标高铺设道路，东侧接入北门通道。
@@ -4407,32 +4421,36 @@ function curve(points){
  }
  return [...path,points[points.length-1]]
 }
-const approach=curve([[-135,-124],[-132,-121.4],[-120,-120.8],[-96,-120.5],[-63,-120.3],[-43,-120],[-31,-117],[-23,-114]]);
-gardenRoad(approach,5,(u,v)=>u< -53?.46:northGrade(u,v),.093);
-gardenRoad(curve([[-52,-120],[-51,-134],[-51,-145],[-54,-150]]),4,northGrade,.071);
-const forkY=(u,v)=>orchardY(v);
-gardenRoad(curve([[-133,-122],[-129,-118],[-121,-112],[-117,-109]]),5,forkY,.073);
-gardenRoad(curve([[-106,-108],[-102,-112],[-99,-117.4],[-95,-120.2],[-89,-120.4]]),5,northGrade,.072);
+const approach=curve([[-135,-124],[-132,-121.4],[-120,-120.8],[-96,-120.5],[-72,-120.3],[-63,-122.3],[-56,-126.6],[-49,-129.8],[-48,-129.65]]);
+const feederStart=solid.length/3;
+gardenRoad(approach,5,(u,v)=>mix(.46,.32,ease((u+68)/17)),.093);
+gardenRoad(curve([[-50,-129.8],[-51,-134],[-51,-145],[-54,-150]]),4,(u,v)=>mix(.34,.46,ease((-v-130)/16)),.071);
+const feederEnd=solid.length/3;
+gardenRoad(curve([[-133,-122],[-129,-118],[-121,-112],[-117,-109]]),5,forkY,.082);
+gardenRoad(curve([[-106,-108],[-102,-112],[-99,-117.4],[-95,-120.2],[-89,-120.4]]),5,forkY,.082);
 const circlePoint=(r,i)=>[circleU+r*Math.cos(i*Math.PI/32),circleV+r*Math.sin(i*Math.PI/32)];
 const ring=Array.from({length:65},(_,i)=>circlePoint(5.8,i));
-gardenRoad(ring,5,forkY,.115);
+gardenRoad(ring,5,forkY,.092);
 for(let j=0;j<64;j++){
  const radial=(r,i,h)=>orchardPoint(...circlePoint(r,i),h);
  quad(radial(0,j,.29),radial(2.85,j+1,.29),radial(2.85,j,.29),radial(0,j,.29),lawn);
  quad(radial(2.85,j,.1),radial(2.85,j,.31),radial(2.85,j+1,.31),radial(2.85,j+1,.1),stone)
 }
 const orchardPath=Array.from({length:116},(_,i)=>[orchardU(i-101),i-101]);
-gardenRoad([...orchardPath,[-124.8,16],[-124.7,18.5]],5,forkY,.064);
+gardenRoad([...orchardPath,[-124.8,16],[-124.7,18.5]],5,forkY,.082);
+const orchardRoadEnd=solid.length/3;
 // 从东侧入口向西量取各段坡道的起点和终点，楼体下方衔接相邻的地面。
+const dormWall=-54.5;
 const lanes=[
- {v:-33.3,width:6,start:46,end:64},
+ {v:gymSteps.v,width:6,start:46,end:64},
  {v:18.7,width:5,start:46,end:60},
  {v:42.7,width:5,start:46,end:58},
- {v:69.5,width:5.6,start:52,end:110},
+ {v:69.5,wall:-dormWall},
  {v:99,width:5.6,start:96,end:108}
 ];
 function grade(u,v){
- const y=({start,end})=>low+(high-low)*clamp((-u-start)/(end-start));
+ // 连廊下不再生成长坡。W6 北侧的下层绿地在院墙处截止。
+ const y=({start,end,wall})=>wall?mix(low,high,ease((-u-112)/4)):low+(high-low)*clamp((-u-start)/(end-start));
  if(u< -111&&v<=14)return mix(orchardY(v),high,ease((u-orchardU(v)-3.2)/Math.max(6,-114.2-orchardU(v))));
  for(let j=1;j<lanes.length;j++){
   const left=lanes[j-1],right=lanes[j];
@@ -4455,19 +4473,24 @@ function strip(from,to,left,right,color,lift=0){
 }
 const sections=[-45,...lanes.flatMap(({v})=>[v-6,v+6]).filter(v=>v> -45),127];
 for(let j=1;j<sections.length;j++){
- strip(-120,-44,sections[j-1],sections[j],lawn);
+ const a=sections[j-1],b=sections[j];
+ strip(-120,-44,a,b,lawn);
+ // 横路绿地与园路边坡的网格间距不同，边缘向草坡内延伸，封住接缝。
+ if(a<14)quad(surface(-120.5,a,-.24),surface(-120.5,b,-.24),surface(-120,b),surface(-120,a),lawn);
 }
-for(const {v:mid,width} of lanes){
- strip(-120,-44,mid-width/2-.75,mid+width/2+.75,paving,.025);
- strip(-120,-44,mid-width/2,mid+width/2,road,.05);
- for(const side of [-1,1])strip(-120,-44,mid+side*width/2-.06,mid+side*width/2+.06,ivory,.065);
+for(const {v:mid,width,wall} of lanes){
+ if(wall)continue;
+ const start=mid===gymSteps.v?-111:-120;
+ strip(start,-44,mid-width/2-.75,mid+width/2+.75,paving,.025);
+ strip(start,-44,mid-width/2,mid+width/2,road,.05);
+ for(const side of [-1,1])strip(start,-44,mid+side*width/2-.06,mid+side*width/2+.06,ivory,.065);
 }
-for(const [left,right] of [[-37,-29],[15,126]]){
+for(const [left,right] of [[-37,-29],[15,22],[38.85,126]]){
  strip(-46,-44,left,right,paving,.05);
- strip(-120,-116,left,right,paving,.05)
+ if(left===15)strip(-120,-116,left,126,paving,.05)
 }
 // 坡道末端与院内原有路面相接，侧面以挡墙封闭。
-for(const [left,right] of [[-37,-29],[15,22],[38,47],[65,74],[94,104]]){
+for(const [left,right] of [[-37,-29],[15,22],[38,47],[94,104]]){
  const entry=v=>{const [x,z]=world(-40,v);return [x,3.23,z]};
  quad(surface(-44,left,.05),surface(-44,right,.05),entry(right),entry(left),paving)
 }
@@ -4484,19 +4507,17 @@ function slopePatch(u0,u1,v0,v1,height,color=lawn){
   quad(point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j),color)
  }
 }
-// 园路内侧连接北门、停车坪与众言堂，保留停车位长边的挡墙。
-slopePatch(-120,-86,-127,-84,(u,v)=>northGrade(u,v)-.012);
+// 独立铺设圆岛及园路下的连续坡面，旧山体退到其下。
+const bankStart=solid.length/3;
+slopePatch(-120,-80,-127,-45,(u,v)=>orchardBank(u,v)-.012);
+const bankEnd=solid.length/3;
 slopePatch(-53,-26,-161,-115,(u,v)=>northGrade(u,v)-.012);
-slopePatch(-120,-85,-84,-45,(u,v)=>{
- const base=northGrade(u,v);
- return mix(base,grade(u,v),ease((v+57)/12)*ease((u-orchardU(v)-3.15)/3.65))-.012
-});
 function southernGrade(u,v){
  return mix(grade(u,127),3.17,ease((v-127)/8)*ease((u+120)/14))
 }
 slopePatch(-121,-44,126.9,135,southernGrade);
 slopePatch(-184,-132,12,19.2,(u,v)=>high-.035);
-for(const [left,right] of [[-29,15],[22,38],[47,65],[74,94],[104,127]]){
+for(const [left,right] of [[-29,15],[22,38],[47,94],[104,127]]){
  slopePatch(-44,-40,left,right,(u,v)=>mix(grade(-44,v),3.18,ease((u+44)/4)))
 }
 // 上坡西端的平台按校界分段收口。
@@ -4543,6 +4564,7 @@ for(const side of [-1,1]){
 }
 finish('01 场地｜西区地台、坡道与新校界');
 p[p.length-1].userData.lanes=lanes;
+p[p.length-1].userData.gardenStart=[...world(orchardU(gymSteps.v),gymSteps.v),theta-Math.PI/2];
 p[p.length-1].userData.orchardPath=[[-132,-121],[-126,-116],[-119,-111],...ring.slice(16,33).reverse(),...orchardPath];
 
 // 每座建筑按层生成墙面、窗带、外廊和屋面设施。
@@ -4616,7 +4638,7 @@ vents(high+14.32,2,0,3);
 westBlock(2,'翔美楼');
 for(const [id,u,v,w,d,roof] of [[5,-84.6,55.8,60.5,12.1,0x949997],[6,-81.7,83.2,57.8,12.2,0xe0c796],[7,-82.2,116.3,62.6,13.2,0x838d8d]]){
  orient(u,v);
- const top=storeys(w,d,low,6,3.34,Math.round(w/3.85),'dorm',roof);
+ const top=storeys(w,d,id===5?high:low,6,3.34,Math.round(w/3.85),'dorm',roof);
  vents(top,2.3,-1,3);
  for(const k of [-1,1]){
   box(k*(w/2-4.2),top+.7,0,4,1.05,3.7,stone);
@@ -4628,10 +4650,14 @@ for(const [id,u,v,w,d,roof] of [[5,-84.6,55.8,60.5,12.1,0x949997],[6,-81.7,83.2,
  }
  westBlock(id,'学生宿舍')
 }
-// 两条装饰连廊具有封闭端墙，底层留给坡道。
-for(const [u,a,b,w] of [[-57.6,61.85,77.1,5],[-58.7,94.7,109.7,4.8]]){
+// W5 与 W6 之间由地台封底，W6 与 W7 之间保留底层通道。
+for(const [u,a,b,w,closed] of [[-57.6,61.85,77.1,5,true],[-58.7,94.7,109.7,4.8,false]]){
  orient(u,(a+b)/2);
  const len=b-a;
+ if(closed){
+  box(0,(low+high)/2,0,w-.12,high-low,len,0xbcae98);
+  box(0,high+.06,0,w,.12,len,ivory)
+ }
  for(const side of [-1,1]){
   for(const z of [-len/2+1,len/2-1]){
    box(side*(w/2-.23),low+10,z,.4,20,.46,stucco)
@@ -4737,18 +4763,43 @@ box(31,southTop-10,1.6,2.2,20,9,stone);
 box(31,southTop+.14,1.6,2.6,.31,9.4,0x919b9b);
 westBlock(14,'西南学生宿舍');
 
+// 由偏心的多面体组成树冠，与校内原有树木的轮廓一致。每棵树记录自己的网格范围。
+
 function tree(x,z,y,h,k){
- frame(x,z,k*.72);
- box(0,y+h*.32,0,.29,h*.64,.29,0x846548);
- const green=[0x649450,0x477e57,0x90ad52,0x5e925d][k%4];
- box(0,y+h*.68,0,h*.56,h*.45,h*.54,green,.3,0,.74);
- box(.2,y+h*.89,0,h*.41,h*.25,h*.43,green,.82,0,.54)
+ const first=solid.length/3;
+ const seed=Math.abs(Math.round(k*37+x*7+z*11)),spin=seed*2.39996;
+ frame(x,z,spin);
+ const bark=0x795137;
+ box(0,y+h*.28,0,.05*h,h*.56,.05*h,bark,0,0,.62);
+ const greens=[0x51834c,0x698d3f,0x437958,0x7a9d4f,0x507842,0x628c4a];
+ function crown(cx,cy,cz,r,offset){
+  const color=greens[(seed+offset)%greens.length];
+  const pt=(a,b,c)=>point(cx+a*r,y+cy+b*r,cz+c*r);
+  const rim=(j,up)=>{
+   const a=j*2*Math.PI/7+spin+(up?.32:0);
+   const size=(up?.83:1)*(.93+.095*Math.sin(3*a+k));
+   return pt(size*Math.cos(a),(up?.5:-.39)+.09*Math.cos(2*a),size*Math.sin(a))
+  };
+  const top=pt(.06,1.04,-.1),foot=pt(-.08,-.98,.04);
+  for(let i=0;i<7;i++){
+   const a=rim(i,0),b=rim(i+1,0),c=rim(i+1,1),d=rim(i,1);
+   quad(a,d,c,b,color);quad(top,c,d,top,color);quad(foot,a,b,foot,color)
+  }
+ }
+ crown(.025*h,.765*h,.02*h,h*(.302+.014*(seed%4)),0);
+ for(const sign of [-1,1]){
+  box(.08*h*sign,y+h*.458,0,.033*h,.346*h,.033*h,bark,Math.PI/2,sign*.58,.62);
+  crown(sign*.175*h,(.61+sign*.046)*h,sign*.086*h,.215*h,sign>0?1:0)
+ }
+ treeRecords.push({first,end:solid.length/3,x,z,y})
 }
+
 for(let i=0;i<26;i++){
  const v=-108+Math.floor(i/4)*7.6,u=-133-(i%4)*5.85;
  const h=orchardY(v);
  tree(...world(u,v),h,4.3+i%4,i);
  for(let j=0;j<4;j++)box(Math.cos(j*1.6),h+3.27+i%4*.5,Math.sin(j*1.6),.24,.26,.24,0xe69244)
+ treeRecords.at(-1).end=solid.length/3
 }
 // 岛内保留低矮灌木，路口两边的树带沿园路外缘分布。
 orient(circleU,circleV);
@@ -4764,9 +4815,9 @@ for(const [u,v,h] of [
  [-154,-100,6],[-155,-89,6.5],[-147,-73,7],[-143,-63,7]
 ])tree(...world(u,v),orchardY(v),h,Math.abs(u+v));
 for(const [u,v,y,h] of [
- [-101,-104,1.16,6.5],[-101,-97,2.85,7],[-102,-90,3.15,6.4],[-99,-85,3.2,6],
+ [-97,-102,3.2,6.5],[-99,-96,3.2,7],[-97,-90,3.2,6.4],[-92,-89,3.2,6],
  [-86,-85,3.2,6.1],[-79,-82.5,3.2,7],[-72,-82,3.2,6.4],[-65,-82.5,3.2,5.5],
- [-38,-105,3.2,6.6],[-37,-97,3.2,6.2],[-36.5,-89,3.2,7],[-36,-81,3.2,6.5],[-37,-75,3.2,6.3],
+ [-38,-103,3.2,6.6],[-37,-97,3.2,6.2],[-36.5,-89,3.2,7],[-36,-81,3.2,6.5],[-37,-75,3.2,6.3],
  [-37,-56,3.2,6.8],[-36.5,-48,3.2,6.9],[-37,-41,3.2,7.1],[-39,-27,3.2,7.5],
  [-42,-22,3.2,7],[-42,10,3.2,7.7],[-39,14,3.2,6.6],[-38,26,3.2,7.3],
  [-98,-44,high,7],[-103,-44,high,7.5],[-109,-44,high,6.3],[-91,-44,high,7.2],
@@ -4849,10 +4900,11 @@ let plantIndex=0;
 function plant(u,v,y,h,hedge=false){
  const k=plantIndex++,x=world(u,v);
  tree(...x,y,h,k);
- box(.5,y+.72*h,-.65,h*.45,h*.41,h*.39,[0x457b58,0x589256,0x639655,0x578849][k%4],.63,.21,.34);
+
  if(hedge){
   orient(u,v);
   for(const side of [-1,1])box(side*1.13,y+.42,.12,1.96,.9,1.31,side<0?0x618743:0x77984c,.07,0,.08)
+  treeRecords.at(-1).end=solid.length/3
  }
 }
 for(const [v,us,h] of [
@@ -4882,15 +4934,1098 @@ for(const [u,v,w,d] of beds){
 for(const [u,v] of [[-191,48],[-191,55],[-191,62],[-190,69],[-178,50],[-179,72],[-159,85],[-151,86],[-143,86],[-134,86],[-127.5,52],[-127.5,60],[-127.5,76],[-127.5,83]]){
  plant(u,v,high,5.3+Math.cos(v))
 }
+// 原支路口保留视线，矮灌木沿挡墙和草坪分组栽植。
+for(const [u,v,h] of [[-50.6,66.2,2.7],[-51.1,68.1,1.8],[-51.5,73.6,2.6],[-48.4,74.3,1.6],[-42,72.5,3.8],[-41,65.8,3.4],[-42.4,67.2,1.7]]){
+ plant(u,v,low,h,false)
+}
 for(let j=0;j<10;j++)tree(-184+j*8,-107-j*1.83,.46,4+j%3,j);
 finish('08 植被｜花果园、地理生物园与宿舍绿化');
+// 校准在碰撞网格、取景点和高度图创建前完成，所有坐标均为米。
+{
+ const lift=westLift,outer=4.20,south=6.22,main=3.20+lift;
+ const clamp01=t=>Math.min(1,Math.max(0,t));
+ const blend=(a,b,t)=>a+(b-a)*clamp01(t);
+ const smooth=t=>{t=clamp01(t);return t*t*(3-2*t)};
+ // 北门中线沿门洞向南，过 A1 西端后向 A5、W2 之间偏转。
+ function north(x,z){
+  const d=z+131,axis=-79+.25*d+.26*Math.max(0,d-60);
+  const offset=x-axis;
+  const width=blend(13,5,(d-10)/30);
+  const shoulder=offset<0?17:9;
+  const weight=1-smooth((Math.abs(offset)-width)/shoulder);
+  return [blend(.42,main,(d-31)/54),weight]
+ }
+ // 清华门到北院东侧按同一纵坡铺设，横向在球场及看台边界收坡。
+ function east(x,z){
+  const dx=x-69.38,dz=z+85.91;
+  const u=.968*dx-.25096*dz,w=.25096*dx+.968*dz;
+  // 门前比跑道低约 40 cm。广场南缘向跑道收平，铺装厚度另计。
+  const track=outer+.22;
+  const join=smooth((w-15)/12)*(1-smooth((Math.abs(u)-15)/13));
+  const surface=blend(track-.04-.006*u,track,Math.max(join,smooth((-w-11)/7)*smooth((15-u)/20)));
+  const weight=smooth((u+39)/13)*(1-smooth((w-28)/9))*(1-smooth((-w-27)/11));
+  return [surface,weight,u,w]
+ }
+ function belt(x,z){
+  return blend(lift,south,smooth((z-83)/28)*smooth((x-2)/38))
+ }
+ // 楼梯局部坐标：s 沿下楼方向，w 沿教学区临空边。只切这一段，保留东门缓坡。
+ const stairAngle=1.8245,dx=Math.sin(stairAngle),dz=Math.cos(stairAngle);
+ const along=(x,z)=>dx*(x-40)+dz*(z+55),across=(x,z)=>-dz*(x-40)+dx*(z+55);
+ const wall=1.6,trackY=outer+.22;
+ // 北侧道路沿球场南缘绕到清华门，教学楼背面保留上层步道。
+ const rearLine=[[-104,-92],[-85,-99],[-71,-105],[-46,-114],[-25,-121],[-5,-125.6],[6,-126],[16,-121.6],[27,-116],[40,-109],[49,-103]];
+ const backEdge=[[-61,-98],[-53,-101],[-36,-107],[-25,-111.4],[-8,-115.7],[9,-119.6],[16,-117],[24,-113],[27.2,-108]];
+ function lineZ(path,x){
+  for(let i=1;i<path.length;i++){
+   const [a,b]=path[i-1],[c,d]=path[i];
+   if(x<c)return blend(b,d,(x-a)/(c-a))
+  }
+  return path[path.length-1][1]
+ }
+ function rearWeight(x,z){
+  const edge=lineZ(backEdge,x),axis=lineZ(rearLine,x);
+  const south=x< -61?axis+11:x>27?Math.max(-100,axis+10):edge+3;
+  const west=smooth((x+113)/7);
+  const northLimit=blend(axis-10,-200,smooth((x+68)/28));
+  return west*smooth((z-northLimit+8)/8)*(1-smooth((z-south)/(x< -61?9:5)))
+ }
+ // 蓝圈为北门低地，交叉口向东爬升 4 m，向南爬升 10 m。
+ function branchY(x,z){
+  const alongEast=x+68-.30*(z+105);
+  return blend(.42,trackY,alongEast/22)
+ }
+ function rearGrade(x,z,h){
+  if(z> -70||x< -110)return h;
+  let target=trackY-.025;
+  if(x>6&&z< -110)target-=.065*smooth((-z-110)/6);
+  // 广场和东门保持原先的微坡，在球场南边缘收口。
+  const eastFade=smooth((x-41)/17)*smooth((east(x,z)[3]+23)/10);
+  const base=blend(h,target,rearWeight(x,z)*(1-eastFade));
+  if(x< -114||x> -40||z> -68)return base;
+  const axis=-79+.25*(z+131),cross=x-axis;
+  const low=branchY(x,z);
+  const mainY=north(x,z)[0];
+  // 两条道路的交叉口共面，主坡西侧逐渐放平，东侧接楼后挡墙。
+  const southRise=blend(.42,mainY,smooth((cross+12)/6));
+  const roadY=Math.max(low,southRise);
+  const crest=blend(-79,-84,smooth((x+95)/25));
+  const limit=blend(crest,-74,smooth((cross+13)/8));
+  const nearMain=1-smooth((cross-5)/7);
+  const south=blend(-97,limit,nearMain);
+  const weight=smooth((x+114)/8)*(1-smooth((x+47)/7))*
+    smooth((z+141)/13)*(1-smooth((z-south)/9));
+  const underRoad=1-smooth((Math.abs(z-lineZ(rearLine,x))-4.8)/2);
+  // 坡脚处留出三角面插值余量，避免下层草皮穿过铺装。
+  const recess=.025+.18*(1-smooth((Math.abs(x+68-.30*(z+105))-1)/4));
+  const level=blend(roadY,low-recess,underRoad);
+  return blend(base,level,weight)
+ }
+
+ function cutWeight(s,w){
+  return smooth((w+60)/9)*(1-smooth((w-23)/7))*smooth((s+10)/7)*(1-smooth((s-17)/6))
+ }
+ function terraceY(x,z,h,upper=along(x,z)<wall){
+  const s=along(x,z),w=across(x,z);
+  const low=blend(trackY-.10*smooth((w-5)/4),east(x,z)[0],smooth((-w-5)/9))-.04*smooth((-w-40)/10);
+  return blend(h,upper?main:low,cutWeight(s,w))
+ }
+
+ function ground(x,y,z){
+  const h=groundBase(x,y,z);
+  return y<-.4?h:terraceY(x,z,rearGrade(x,z,h))
+ }
+ function groundBase(x,y,z){
+  if(y<-.4)return y;
+  let h=y+belt(x,z);
+  if(x< -21&&z< -18){
+   const [road,t]=north(x,z);
+   // 北门两侧低地与山坡共用原有等高线，主路另按纵距控制。
+   if(z< -82)h=blend(h,y+lift*clamp01((y-.46)/2.74),smooth((-82-z)/10));
+   return blend(h,road,t)
+  }
+  if(x>35){
+   h=blend(h,y+outer,1-clamp01((y-.22)/2.98));
+   const [road,t,u,w]=east(x,z);
+   h=blend(h,road,t);
+   // 操场入口在弧形跑道外侧留出齐平的连接带，跑道面下退 3 mm 防止重面闪烁。
+   const entry=smooth((w-22)/4)*(1-smooth((w-46)/6))*(1-smooth((Math.abs(u)-15)/7));
+   h=blend(h,outer+.217,entry)
+  }
+  return h
+ }
+ // 装饰物以脚下原路面为基准，避免把树冠或行人头顶当作地面。
+ const bins=new Map(),terrain=p[1].geometry,tri=terrain.index.array,xyz=terrain.attributes.position;
+ const bin=(x,z)=>Math.floor(x/5)*1000+Math.floor(z/5);
+ for(let k=0;k<tri.length;k+=3){
+  const a=tri[k],b=tri[k+1],c=tri[k+2];
+  const X=[a,b,c].map(j=>xyz.getX(j)),Z=[a,b,c].map(j=>xyz.getZ(j));
+  for(let i=Math.floor(Math.min(...X)/5);i<=Math.floor(Math.max(...X)/5);i++)
+   for(let j=Math.floor(Math.min(...Z)/5);j<=Math.floor(Math.max(...Z)/5);j++){
+    const key=i*1000+j;
+    if(!bins.has(key))bins.set(key,[]);
+    bins.get(key).push(k)
+   }
+ }
+ function originalGround(x,z){
+  const source=p[1].userData.sourceHeight;
+  let top=-1;
+  for(const k of bins.get(bin(x,z))||[]){
+   const a=tri[k],b=tri[k+1],c=tri[k+2],cx=xyz.getX(c),cz=xyz.getZ(c);
+   const ax=xyz.getX(a)-cx,az=xyz.getZ(a)-cz,bx=xyz.getX(b)-cx,bz=xyz.getZ(b)-cz;
+   const det=ax*bz-az*bx;
+   if(Math.abs(det)<1e-6)continue;
+   const f=((x-cx)*bz-(z-cz)*bx)/det,g=(ax*(z-cz)-az*(x-cx))/det;
+   if(f>=0&&g>=0&&f+g<=1)top=Math.max(top,f*source[a]+g*source[b]+(1-f-g)*source[c])
+  }
+  if(top>=0)return top
+ }
+ // 停车坪局部坐标。低处地面延伸至墙内，台面和立面用独立几何封闭。
+ const lotAngle=26*Math.PI/180,lc=Math.cos(lotAngle),ls=Math.sin(lotAngle);
+ const lotUV=(x,z)=>[lc*x-ls*z,ls*x+lc*z];
+ const lotFront=-110.29,lotSide=-34.8;
+ const gardenLift=v=>lift*gardenFraction(v);
+ function bankLift(u,v){
+  const [rise,south]=bankWeights(u,v);
+  return blend(gardenLift(v),lift,blend(rise,1,south))
+ }
+ function lotBase(x,z,y){
+  if(y<0||x> -59||x< -139||z> -44||z< -99)return y;
+  const [a,b]=lotUV(x,z);
+  if(a< -96||a> -30||b< -122||b> -75)return y;
+  const mask=smooth((a+96)/6)*smooth((b+122)/7);
+  // 北侧接平北门低地，东侧墙脚只随主路纵坡上升，不向车位横向爬坡。
+  const apron=.42+(north(x,z)[0]-.42)*smooth((a+48)/17);
+  const front=1-smooth((b-lotFront-2)/6);
+  const side=smooth((a+49)/9)*(1-smooth((b+88)/12));
+  const amount=mask*Math.max(front,side)*(1-smooth((a+34)/4));
+  return blend(y,Math.min(y,apron),amount)
+ }
+ function adjust(id,x,y,z){
+  if(id===0||id===49)return y;
+  if(id===48)return trackY+y-3.32;
+  if(id===1)return ground(x,y,z);
+  if(id===2||id===3||id===4)return y+south;
+  if(id===35||id===10||id>=42&&id<=45)return y+outer;
+  if(id===46||id===47)return y+blend(outer,belt(x,z),(y-.22)/2.98);
+  // 北院把 3.20 至 5.68 的基座压至与南院一致的 1.36 米，其上整体平移。
+  if(id===8||id>=12&&id<=18&&z<0||id===7&&z<0)
+   return y+lift-1.12*clamp01((y-3.2)/2.48);
+  if(id===5){
+   const [level,,u,w]=east(x,z);
+   // 仅在操场入口收平铺地，地球仪及周边座椅保持造型。
+   const flush=smooth((w-19)/7)*(1-smooth((Math.abs(u)-12)/8));
+   return level+(y-3.2)*(1-flush)*(1-smooth((-w-18)/5))+.006*flush-.015*smooth((-w-18)/5)
+  }
+  if(id===6)return y+east(69.38,-85.91)[0]-3.2;
+  if(id===52)return y+east(x,z)[0]-3.2;
+  if(id===51){
+   const [road,,u,w]=east(x,z);
+   if(u>56&&Math.abs(w)<5&&y<3.31)return road+(y<.2?-.1:.40+y-2.71+.395*(Math.round(u)-58));
+   // 立柱向下接坡，门楣和屋顶保持水平。
+   return blend(road+y-blend(2.45,.12,(u-55)/10),y+east(110,-96)[0]-2.45,(y-2.5)/3)
+  }
+  if(id===60){
+   if(x<0)return y; // 北门门楼
+   if(z>0)return y+outer; // 球馆
+   return y+east(x,z)[0]-.14
+  }
+  if(id===53)return y+lift;
+  if(id>=54&&id<=59){
+   const base=originalGround(x,z);
+   if(base!==undefined)return y+ground(x,base,z)-base;
+   if(z< -40&&x>30){
+    const [road,t,u]=east(x,z);
+    return blend(y+(y<1?outer:lift),road+y-blend(3.2,2.4,(u-28)/7),t)
+   }
+   if(z< -75&&x< -23)return y+ground(x,Math.min(3.2,y),z)-Math.min(3.2,y);
+   return y+(x>50&&y<1?outer:belt(x,z))
+  }
+  const mesh=p[id];
+  if(mesh.name.includes('｜W12 ')||mesh.name.includes('非机动车停车棚'))return y;
+  if(mesh.userData.lanes||id>60&&!mesh.name.includes('西区｜')){
+   if(y< -1)return y;
+   const u=cs*x-sn*z,v=sn*x+cs*z;
+   if(mesh.userData.lanes&&v< -108&&u> -54&&x< -77&&y>.42&&y<.46)return .388;
+   if(mesh.userData.lanes&&v< -108&&u> -54&&y>.461){
+    const [road,t]=north(x,z);
+    const base=northGrade(u,v);
+    if(x> -110&&x< -78&&z< -82&&y<.65)return .39;
+    return rearGrade(x,z,blend(y+lift*clamp01((base-.46)/2.74),road+y-base,t))
+   }
+   if(v< -118||v< -108&&y<=.461)return y;
+   if(u< -86&&v<14){
+    const a=gardenFraction(v);
+    const f=1-smooth((u-orchardU(v)-3)/8);
+    return y+lift*blend(1,a,Math.max(f,1-smooth((v+118)/13)))
+   }
+  }
+  return y+lift
+ }
+ // 用一整块随坡铺装替代清华门旧台阶及两段平台。
+ solid.length=colors.length=inds.length=0;
+ function apron(u,w){
+  const x=69.38+.968*u+.25096*w,z=-85.91-.25096*u+.968*w;
+  return [x,east(x,z)[0]+.038,z]
+ }
+ for(let u=27;u<70;u++){
+  for(const [a,b,col] of [[-14,-13.65,trim],[-13.65,13.65,stone],[13.65,14,trim]])
+   quad(apron(u,a),apron(u,b),apron(u+1,b),apron(u+1,a),col)
+ }
+ finish('01 场地｜清华门连续缓坡',50);
+ // 六片球场都以下层跑道为基准。前三片向北平移，保留尺度和标线。
+ const court=p[48].geometry,cp=court.attributes.position,ci0=court.index.array,remain=[];
+ const crossCourt=(x,z)=>(x-16.541862)*.9659258-(z+112.760666)*.258819;
+ const frontShift=t=>13.6*(1-clamp01((t-3.98)/39.8));
+ const rearShift=t=>4.55*(1-clamp01((t-41)/71));
+ for(let i=0;i<cp.count;i++){
+  const x=cp.getX(i),z=cp.getZ(i),t=crossCourt(x,z);
+  if(i>=4&&i<1108)cp.setZ(i,z-8.65);
+  if(i>=2854){
+   const r=-(x-16.541862)*.258819-(z+112.760666)*.9659258;
+   cp.setZ(i,z-blend(frontShift(t),rearShift(t),r/36.585))
+  }
+ }
+ for(let k=0;k<ci0.length;k+=3){
+  const j=ci0[k];
+  if(j<4||j>=3144&&j<3184||j>=3902&&j<3942)continue;
+  remain.push(j,ci0[k+1],ci0[k+2])
+ }
+ court.setIndex(remain);
+
+ for(let id=0;id<p.length;id++){
+  const obj=p[id],geo=obj.geometry,pos=geo.attributes.position;
+  if(id===50)continue;
+  // 原图层按原始标高剔除栏杆、屋顶等非地面三角形。
+  const original=new Float32Array(pos.count);
+  for(let j=0;j<pos.count;j++){
+   const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j);
+   original[j]=y;
+   let h=adjust(id,x,y,z);
+   if(id===1||obj.userData.lanes)h=lotBase(x,z,h);
+   if(id===1){
+    const [u,v]=local(x,z);
+    // 原山体以长三角面跨过圆岛，连同旧路缘一起下沉，避免穿出新园路。
+    if(u< -82&&v<14&&v> -135&&h>=0){
+     const corner=smooth((-82-u)/4)*smooth((-37-v)/6);
+     const garden=smooth((-113-u)/5)*smooth((14-v)/6);
+     const w=Math.max(corner,garden)*smooth((v+135)/8);
+     h=blend(h,Math.min(h,orchardY(v)+gardenLift(v)-1.5),w)
+    }
+    const [a,b]=lotUV(x,z);
+    if(a> -91&&a< -33&&b< -103&&b> -118)geo.attributes.color.setXYZ(j,18837/65535,27036/65535,8708/65535)
+   }
+   if(id>=54&&id<=58){
+    const [a,b]=lotUV(x,z);
+    if(a> -46&&a< -31&&b< -75&&b> -121){
+     const base=originalGround(x,z)??3.2;
+     h=y-base+(a< -34&&b> -105?main:lotBase(x,z,ground(x,base,z)))
+    }
+   }
+   // W12 草坪包含跨越停车坪的长三角面，不能跟随上层地台抬升。
+   if(obj.userData.lanes){
+    const [u,v]=local(x,z);
+    if(j<northPadEnd||j>=feederStart&&j<feederEnd)h=y;
+    else if(j>=feederEnd&&j<orchardRoadEnd)h=y+gardenLift(v);
+    else if(j>=bankStart&&j<bankEnd)h=y+bankLift(u,v)
+   }
+   if(obj.name.startsWith('07 庭园｜花果园')){
+    const [u,v]=local(x,z);
+    if(u> -106&&u< -85&&v> -110&&v< -84)h=y+lift
+   }
+   pos.setY(j,h)
+  }
+  obj.userData.sourceHeight=original;
+  geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere()
+ }
+ // 田径场底层只在跑道覆盖范围内退让，避免北弯处绿地穿过橡胶面。
+ for(let j=0;j<xyz.count;j++){
+  const x=xyz.getX(j)-120.594,z=xyz.getZ(j)-21.409;
+  const w=.96479*x-.26304*z,l=.26304*x+.96479*z;
+  if(Math.hypot(w,Math.max(0,Math.abs(l)-42.2))<43.8&&xyz.getY(j)<trackY+.24)
+   xyz.setY(j,Math.min(xyz.getY(j),trackY-.047))
+ }
+ // 旧车道为地表三角形的顶点色。去掉深灰沥青和路缘，接入广场铺装。
+ const positions=terrain.attributes.position,paint=terrain.attributes.color;
+ for(let i=0;i<positions.count;i++){
+  const x=positions.getX(i),z=positions.getZ(i);
+  if(x> -66&&x<52&&z< -93&&z> -131){
+   const r=paint.getX(i);
+   if(Math.abs(r-19407/65535)<.001||Math.abs(r-51858/65535)<.001||Math.abs(r-37008/65535)<.001)
+    paint.setXYZ(i,18837/65535,27036/65535,8708/65535)
+  }
+  const center=x< -12?-30-.20*(x+12):x<21?-30-.515*(x+12):-47-.417*(x-21);
+  const s=along(x,z),w=across(x,z);
+  if(s>wall&&s<15&&w>4&&w<27){
+   paint.setXYZ(i,18837/65535,27036/65535,8708/65535);
+   continue
+  }
+  if(x< -36||x>62||Math.abs(z-center)>5.3)continue;
+  const r=paint.getX(i);
+  if(Math.abs(r-19407/65535)<.001||Math.abs(r-37008/65535)<.001||Math.abs(r-51858/65535)<.001)
+   paint.setXYZ(i,51858/65535,45947/65535,36176/65535)
+ }
+ // 按同一条直线拆开跨越挡墙的三角形。上下两侧分别插值，不留倾斜捷径。
+ const src=p[1].userData.sourceHeight,indices=[],verts=[],tints=[],levels=[];
+ const S0=i=>along(positions.getX(i),positions.getZ(i))-wall;
+ function split(i,j,upper){
+  const t=S0(i)/(S0(i)-S0(j)),x=blend(positions.getX(i),positions.getX(j),t),z=blend(positions.getZ(i),positions.getZ(j),t);
+  const y=blend(src[i],src[j],t),k=positions.count+levels.length;
+  verts.push(x,terraceY(x,z,rearGrade(x,z,groundBase(x,y,z)),upper),z);
+  for(let c=0;c<paint.itemSize;c++)tints.push(Math.round(blend(paint.array[i*paint.itemSize+c],paint.array[j*paint.itemSize+c],t)));
+  levels.push(y);return k
+ }
+ for(let k=0;k<tri.length;k+=3){
+  const i=tri[k],j=tri[k+1],m=tri[k+2],w=across(positions.getX(i),positions.getZ(i));
+  if(w< -68||w>38||Math.min(S0(i),S0(j),S0(m))>=0||Math.max(S0(i),S0(j),S0(m))<=0){
+   indices.push(i,j,m);continue
+  }
+  for(const upper of [true,false]){
+   const poly=[];
+   for(const [a,b] of [[i,j],[j,m],[m,i]]){
+    if((S0(a)<0)===upper)poly.push(a);
+    if((S0(a)<0)!==(S0(b)<0))poly.push(split(a,b,upper))
+   }
+   for(let q=2;q<poly.length;q++)indices.push(poly[0],poly[q-1],poly[q])
+  }
+ }
+ function extend(array,more){
+  const out=new array.constructor(array.length+more.length);out.set(array);out.set(more,array.length);return out
+ }
+ terrain.setAttribute('position',new Ae(extend(positions.array,verts),3));
+ terrain.setAttribute('color',new Ae(extend(paint.array,tints),paint.itemSize,paint.normalized));
+ p[1].userData.sourceHeight=extend(src,levels);
+ terrain.setIndex(indices);terrain.computeVertexNormals();terrain.computeBoundingBox();terrain.computeBoundingSphere();
+ // 移除原 A 区东侧的小段悬空通道。保留南院的台基与步道。
+ // 按原始 GLB 的整株顶点范围移除楼梯、护栏及石牌前的树木，不裁断枝叶。
+ const removedTrees={
+  54:[[1498,107]],
+  55:[0,4269,7211,8206,21023,21665,25174,29603].map(i=>[i,107]).concat([[25420,32]]),
+  56:[320,448,1024,1184,2368,3520,4640,7360].map(i=>[i,32]),
+  57:[378,504,630].map(i=>[i,126])
+ };
+ // 按树干位置清理占据新路面的整株植被。
+ for(const id of [54,55,56,57]){
+  const obj=p[id],pos=obj.geometry.attributes.position,old=obj.userData.sourceHeight;
+  for(let i=0;i<old.length-12;){
+   let count=id===54?107:id===56?32:id===57?126:107;
+   if(id===55&&Math.round(obj.geometry.attributes.color.getX(i+12)*65535)!==14629)count=32;
+   if(id===57&&i>=2394)break;
+   const x=pos.getX(i),z=pos.getZ(i);
+   if(x> -107&&x<62&&z< -82&&(Math.abs(z-lineZ(rearLine,x))<5.6||x> -62&&x<28&&Math.abs(z-lineZ(backEdge,x)-1.6)<3.2))
+    removedTrees[id].push([i,count]);
+   i+=count
+  }
+ }
+ for(const id of [7,54,55,56,57,58,59]){
+  const geo=p[id].geometry,pos=geo.attributes.position,idx=geo.index.array,keep=[];
+  for(let k=0;k<idx.length;k+=3){
+   const a=idx[k],x=pos.getX(a),z=pos.getZ(a),s=along(x,z),w=across(x,z);
+   // 原北门围栏穿过新路肩。
+   if(id===58&&a>=3312&&a<3456)continue;
+   if(id===7?z<0:removedTrees[id]?removedTrees[id].some(([first,n])=>a>=first&&a<first+n):
+     s> -5&&s<20&&Math.abs(w)<6.7)continue;
+   keep.push(idx[k],idx[k+1],idx[k+2])
+  }
+  geo.setIndex(keep)
+ }
+ frame(40,-55,stairAngle);
+ // 外墙在上下端延伸到相邻平台内。踏步宽 10 米，两跑各 18 级，中间留平台。
+ const span=5,rise=(main-trackY)/36,tread=.39,landing=1.56,run=36*tread+landing;
+ const at=(s,w,y)=>point(-w,y,s);
+ for(let w=-60;w<30;w++){
+  const end=(v,up)=>{
+   const [x,,z]=at(wall,v,0);
+   const old=originalGround(x,z)??3.2;
+   return at(wall,v,terraceY(x,z,rearGrade(x,z,groundBase(x,old,z)),up)+(up?.005:-.04))
+  };
+  quad(end(w,false),end(w+1,false),end(w+1,true),end(w,true),w%3?0xc3b49e:0xbcae98)
+ }
+ function step(s,len,h){
+  box(0,(h+trackY-.16)/2,s+len/2,10,h-trackY+.16,len+.002,stone);
+  box(0,h+.008,s+len/2,1.9,.022,len,0x508fa0);
+  box(0,h+.017,s+len-.038,1.89,.025,.075,0xb0e2ee);
+  for(const side of [-1,1])box(3*side,h+.006,s+len-.028,3.78,.014,.056,0xece4d4)
+ }
+ for(let i=0;i<36;i++){
+  const s=wall+i*tread+(i>=18?landing:0);
+  step(s,tread,main-(i+1)*rise+.025);
+  if(i===17)step(s+tread,landing,main-18*rise)
+ }
+ // 园路直行保持通畅，转向楼间横路才需要上台阶。
+ {
+  const {v,foot,count,tread,width}=gymSteps;
+  const lower=orchardY(v)+gardenLift(v)+.096,upper=high+lift+.05;
+  const top=foot+count*tread;
+  orient(0,v);
+  function slab(a,b,y,w,color){
+   const base=lower-.27;
+   box((a+b)/2,(y+base)/2,0,b-a,y-base,w,color)
+  }
+  slab(-122.34,foot,lower+.008,width,paving);
+  for(let j=0;j<count;j++){
+   const a=foot+j*tread,y=blend(lower,upper,(j+1)/count);
+   slab(a,a+tread,y,width,stone);
+   box(a+.035,y+.004,0,.07,.008,width-.08,ivory);
+   for(const side of [-1,1]){
+    const base=lower-.24;
+    box(a+tread/2,(y+.09+base)/2,side*(width/2+.15),tread,y+.09-base,.30,trim)
+   }
+  }
+  slab(top,-111,upper,6,road);
+  for(const side of [-1,1]){
+   box((top-111)/2,(upper+lower)/2,side*3.375,-111-top,upper-lower-.05,.75,paving);
+   box((top-111)/2,upper+.007,side*3,-111-top,.016,.12,ivory)
+  }
+ }
+ finish('01 场地｜教学区流水台阶及花果园小楼梯');
+ const stairMesh=p[p.length-1];stairMesh.userData.stairSurface=true;
+ frame(40,-55,stairAngle);
+ // 实体护栏与踏步分层，护栏参与碰撞但不计入地面标高。
+ const railColor=0x3b5356;
+ for(const [a,b] of [[-55,-span],[span,26]]){
+  const n=Math.ceil((b-a)/1.45);
+  for(let i=0;i<=n;i++){
+   const w=blend(a,b,i/n);
+   box(-w,main+.67,wall-.12,.115,1.52,.14,railColor);
+   box(-w,main+1.44,wall-.12,.16,.08,.18,trim)
+  }
+  for(const h of [.40,.67,.93,1.38])box(-(a+b)/2,main+h,wall-.12,b-a,.085,.105,railColor);
+  box(-(a+b)/2,main+.08,wall-.13,b-a,.17,.32,stone)
+ }
+ for(const x of [-4.92,-1.06,1.06,4.92]){
+  for(let k=0;k<=36;k+=2){
+   const s=wall+k*tread+(k>=18?landing:0),y=main-k*rise;
+   box(x,y+.49,s,.15,1.45,.15,ivory);box(x,y+1.23,s,.23,.1,.23,stone)
+  }
+  box(x,main-3+.49,wall+18*tread,.15,1.45,.15,ivory);
+  for(const h of [.31,.73,1.15]){
+   for(const start of [0,1]){
+    const s=wall+9*tread+start*(18*tread+landing);
+    box(x,main-1.5-3*start+h,s,.105,.105,Math.hypot(18*tread,3),railColor,0,Math.atan2(3,18*tread))
+   }
+   box(x,main-3+h,wall+run/2,.105,.105,landing,railColor)
+  }
+ }
+ finish('07 庭园｜教学区临空护栏与楼梯扶手');
+
+ // 护栏杆件有间隙，漫游的水平射线需命中整段栏面，防止从立柱之间直接下落。
+ function guard(a,b,h){
+  const liftPoint=q=>[q[0],q[1]+h,q[2]];
+  quad(a,b,liftPoint(b),liftPoint(a),railColor)
+ }
+ for(const [a,b] of [[-55,-span],[span,26]])
+  guard(at(wall-.12,a,main-.04),at(wall-.12,b,main-.04),1.54);
+ for(const w of [-4.92,-1.06,1.06,4.92]){
+  const nodes=[[0,0],[18*tread,3],[18*tread+landing,3],[run,6]];
+  for(let k=1;k<nodes.length;k++){
+   const q=([s,drop])=>at(wall+s,w,main-drop-.2);
+   guard(q(nodes[k-1]),q(nodes[k]),1.46)
+  }
+ }
+ finish('07 庭园｜楼梯栏杆碰撞面');
+ p[p.length-1].material=u.clone();
+ p[p.length-1].material.visible=false;
+
+
+ // 用连续条带重铺道路，路肩与北门长坡在同一平面交叉。
+ const roadLine=curve(rearLine);
+ for(let i=1;i<roadLine.length;i++){
+  const edgePoint=(k,w,h)=>{
+   const [x,z]=roadLine[k],a=roadLine[Math.max(0,k-1)],b=roadLine[Math.min(roadLine.length-1,k+1)];
+   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+   const X=x-w*dz/len,Z=z+w*dx/len;
+   return [X,branchY(X,Z)+h,Z]
+  };
+  for(const [a,b,h,col] of [[-4,-3,.014,paving],[-3,3,0,road],[3,4,.014,paving]]){
+   const y=h*(1-smooth((8-Math.abs(roadLine[i][0]+72))/3));
+   quad(edgePoint(i-1,a,y),edgePoint(i-1,b,y),edgePoint(i,b,y),edgePoint(i,a,y),col)
+  }
+ }
+ const bounds=(t,r)=>[16.541862+.9659258*t-.258819*r,-112.760666-.258819*t-.9659258*r-(r?rearShift(t):frontShift(t))];
+ const courtEdges=[];
+ for(const [a,b] of [[0,3.98],[3.98,41],[41,43.78],[43.78,112.465]]){
+  const pt=(t,r)=>{const [x,z]=bounds(t,r);return [x,trackY-.06,z]};
+  quad(pt(a,0),pt(b,0),pt(b,36.585),pt(a,36.585),0xd26650);
+  for(const r of [0,36.585])courtEdges.push([bounds(a,r),bounds(b,r)])
+ }
+ // 用竖直挡墙承托教学楼后小路，台面与教学广场等高。
+ const walkPoint=([x,z],h,offset=0)=>[x,h,z+offset];
+ for(let i=1;i<backEdge.length;i++){
+  const a=backEdge[i-1],b=backEdge[i];
+  quad(walkPoint(a,0),walkPoint(b,0),walkPoint(b,main),walkPoint(a,main),0xc3b49e);
+  for(const [start,end,y,col] of [[0,.45,0,stone],[.45,3.05,.01,paving],[3.05,9,-.02,lawn]])
+   quad(walkPoint(a,main+y,start),walkPoint(b,main+y,start),walkPoint(b,main+y,end),walkPoint(a,main+y,end),col)
+ }
+ for(const pt of [backEdge[0],backEdge.at(-1)]){
+  quad(walkPoint(pt,0),walkPoint(pt,main),walkPoint(pt,main,9),walkPoint(pt,0,9),stone)
+ }
+ // 按卫星影像中停车坪的西端弧线收边。整段挡墙和台面共用边界，墙脚埋入坡面。
+ frame(0,0,lotAngle);
+ const deckY=main-.01;
+ const rim=[[-89,lotFront],[-48.6,lotFront],[-43.3,-109.4],[-39.3,-107.3],
+            [-36.4,-103.6],[lotSide,-98.8],[lotSide,-81.3],[-48.6,-81.3],
+            [-48.6,-86.1],[-89,-86.1],[-98,-86.1],[-101.6,-87.6],
+            [-103,-90.5],[-103,-98.5],[-102,-102.5],[-99,-106.3],[-94.8,-109]];
+ const lotPoint=([a,b],h)=>point(a,h,b);
+ for(let j=0;j<rim.length;j++){
+  const a=rim[j],b=rim[(j+1)%rim.length];
+  quad(lotPoint(a,deckY),lotPoint(b,deckY),lotPoint(b,-.3),lotPoint(a,-.3),0xbcae98)
+ }
+ function lotFill(indices,col){
+  const [a,...edges]=indices.map(j=>lotPoint(rim[j],deckY));
+  for(let j=1;j<edges.length;j++)quad(a,edges[j],edges[j-1],a,col)
+ }
+ lotFill([0,1,8,9],0xe3d3b6);
+ lotFill([8,1,2,3,4,5,6,7],lawn);
+ lotFill([9,10,11,12,13,14,15,16,0],lawn);
+ finish('01 场地｜北侧道路、球场及教学楼后小路');
+ p.at(-1).userData.rearSurface=true;
+ for(const [a,b] of courtEdges)for(let j=0;j<5;j++)beam(a,b,trackY+.14+j*1.04,.085,.085,0x445451);
+ for(let i=1;i<backEdge.length;i++){
+  const a=backEdge[i-1],b=backEdge[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.55);
+  for(const h of [.4,.67,.93,1.38])beam(a,b,main+h,.11,.11,railColor);
+  for(let k=0;k<=n;k++){
+   frame(blend(a[0],b[0],k/n),blend(a[1],b[1],k/n),0);
+   box(0,main+.7,0,.13,1.47,.13,railColor)
+  }
+ }
+ // 西端护栏沿楼后步道尽头折返。
+ const corner=backEdge[0],cap=[corner[0],corner[1]+9];
+ for(const h of [.4,.67,.93,1.38])beam(corner,cap,main+h,.11,.11,railColor);
+ for(let k=1;k<=6;k++){
+  frame(corner[0],corner[1]+k*1.5,0);
+  box(0,main+.7,0,.13,1.47,.13,railColor)
+ }
+ finish('07 庭园｜北侧球场围网及楼后护栏');
+ guard(walkPoint(corner,main),walkPoint(cap,main),1.5);
+ for(let i=1;i<backEdge.length;i++)guard(walkPoint(backEdge[i-1],main),walkPoint(backEdge[i],main),1.5);
+ finish('07 庭园｜楼后护栏碰撞面');p.at(-1).material=u.clone();p.at(-1).material.visible=false;
+
+// 三处入口均在地形校准后按最终标高搭建。这里的楼梯与通行检测共用几何体。
+{
+ function entrySign(...args){sign(...args).userData.finalLevel=true}
+ function omitParts(id,ranges){
+  const g=p[id].geometry,idx=g.index.array,keep=[];
+  for(let j=0;j<idx.length;j+=3){
+   if(!ranges.some(([a,b])=>a<=idx[j]&&idx[j]<b))keep.push(idx[j],idx[j+1],idx[j+2])
+  }
+  g.setIndex(keep)
+ }
+ // 众言堂原模型把过街铺装、分缝、两名行人和真实门阶打包在一起。
+ omitParts(40,[[0,104],[2426,2534],[4520,4628]]);
+ // 南门自带的三株树正好长在新梯口，独立于庭园树组。
+ omitParts(3,[[5309,5630]]);
+ // 同步移除旧球场车道的两盏灯和宿舍支路入口多余的路灯。
+ omitParts(58,[[19136,19337]]);
+ // 圆形花坛靠求是楼的长凳与外梯右侧重叠，保留另外三张。
+ omitParts(57,[[2928,2960]]);
+ const steel=0x65777b,cap=0xe6e1d6,brick=0xa24636;
+ const surface=name=>{finish('01 场地｜'+name);p.at(-1).userData.accessSurface=true};
+ function run(x,y,z,endY,endZ,w,h,color){
+  // 端面竖直，斜段和水平段的栏板在平台边共用同一截面。
+  const first=solid.length;
+  box(x,y,(z+endZ)/2,w,h,endZ-z,color);
+  for(let j=first+13;j<solid.length;j+=3)solid[j]+=endY-y
+ }
+ function rail(x,y,z,endY,endZ,solidSide=false){
+  const n=Math.ceil((endZ-z)/1.25);
+  run(x,y+.97,z,endY+.97,endZ,.095,.095,steel);
+  if(solidSide){
+   run(x,y+.29,z,endY+.29,endZ,.22,1.02,ivory);
+   run(x,y+.8,z,endY+.8,endZ,.25,.065,trim)
+  }else{
+   run(x,y+.08,z,endY+.08,endZ,.18,.26,cap);
+   for(const h of [.43,.69])run(x,y+h,z,endY+h,endZ,.046,.046,steel)
+  }
+  for(let k=0;k<=n;k++)box(x,y+(endY-y)*k/n+.46,z+(endZ-z)*k/n,.073,1.02,.073,steel)
+ }
+ // 南门前坪至场边步道。中平台向北接卫生间，梯身不覆盖看台。
+ const top=11.86,base=4.48,rise=(top-base)/42,mid=top-20*rise;
+ const start=1.9,rest=start+20*.41,resume=rest+2.8,end=resume+22*.41;
+ frame(60,119.2,1.38);
+ function podium(x,z,w,d,y,bottom){
+  box(x,(bottom+y-.16)/2,z,w,y-.16-bottom,d,0xc3b49e);
+  box(x,y-.08,z,w,.16,d,stone)
+ }
+ podium(0,-1.05,7.6,5.9,top,8);
+ podium(0,(rest+resume)/2,7.6,resume-rest,mid,4.3);
+ for(const [z,y,n] of [[start,top,20],[resume,mid,22]]){
+  for(let k=0;k<n;k++){
+   const level=y-rise*(k+1),s=z+(k+.5)*.41;
+   box(0,(level+4)/2,s,7.6,level-4,.41,stone);
+   box(0,level-.017,s+.207,7.42,.036,.014,trim)
+  }
+ }
+ // 侧向连廊和门廊与休息平台共面。
+ podium(6.15,11.5,4.7,2.8,mid,5);
+ podium(13.4,11.5,9.8,10.6,mid,5);
+ surface('南门体育场大楼梯及公厕前坪');
+ for(const x of [-3.69,3.69]){
+  rail(x,top,-2,top,start);
+  rail(x,top,start,mid,rest);
+  if(x<0)rail(x,mid,rest,mid,resume);
+  rail(x,mid,resume,base,end)
+ }
+ const [cx,,cz]=point(14.7,mid,11.5);
+ frame(cx,cz,1.38-Math.PI/2);
+ for(const side of [-1,1]){
+  rail(side*5.17,mid,-3.5,mid,6.1);
+  rail(side*1.34,mid,6.2,mid,10.86);
+  box(side*3.25,mid+.47,6.11,3.85,.94,.16,ivory);
+  box(side*3.25,mid+.96,6.11,3.88,.08,.2,trim)
+ }
+ finish('07 庭园｜南门梯道和公厕护栏');
+ // 一层小公厕。独立平顶、遮雨檐、高窗及两侧分入口。
+ box(0,mid+1.62,0,9.4,3.24,6.3,ivory);
+ box(0,mid+.24,0,9.48,.48,6.38,trim);
+ box(0,mid+3.25,0,9.8,.24,6.68,brick);
+ box(0,mid+3.43,0,9.98,.16,6.86,cap);
+ box(0,mid+3.52,0,9.52,.05,6.4,0x829294);
+ box(0,mid+2.52,3.64,9.64,.15,1.18,cap);
+ for(const side of [-1,1]){
+  box(side*2.95,mid+1.18,3.205,1.63,2.36,.16,dark);
+  box(side*2.95,mid+1.12,3.3,1.36,2.24,.05,0x487276);
+  box(side*2.35,mid+1.02,3.36,.056,.44,.08,cap);
+  box(side*4.72,mid+2.31,0,.09,.73,5.44,glass);
+  for(let k=-2;k<=2;k++)box(side*4.79,mid+2.31,k,.08,.78,.07,cap);
+  box(side*3.25,mid+2.89,3.18,2.3,.42,.09,glass);
+  entrySign(side*1.69,mid+1.72,3.17,.56,.56,[side<0?'男':'女'],'#ffffff',side<0?'#315961':'#994b40')
+ }
+ entrySign(0,mid+2.91,3.17,3.55,.57,['公共卫生间  WC'],'#fff9e8','#355357');
+ finish('05 建筑｜WC 南门卫生间');
+
+ // 求是楼西南圆厅。梁板承重，保留梯下横向净空。
+ frame(33,74.5,-.86);
+ const upper=15.43,lower=10.42,h=(upper-lower)/30,tread=.336;
+ const flights=[[8.65,upper],[8.65+15*tread+1.45,upper-15*h]];
+ box(0,upper-.17,6.67,8.1,.34,3.96,stone);
+ box(0,flights[1][1]-.14,flights[1][0]-.725,8.1,.28,1.45,stone);
+ for(const [z,y] of flights){
+  for(let j=0;j<15;j++){
+   const s=z+(j+.5)*tread,level=y-(j+1)*h;
+   box(0,level-.112,s,8.1,.224,tread,stone);
+   for(const x of [-2.76,2.76])box(x,level-.081,s+.004,.43,.177,tread+.004,brick)
+  }
+ }
+ surface('求是楼架空外梯与二楼门廊');
+ for(const side of [-1,1]){
+  const x=side*3.94;
+  box(side*3.56,(lower+upper)/2,7.73,.44,upper-lower,.44,cap);
+  box(side*3.56,(lower+flights[1][1])/2,14.4,.36,flights[1][1]-lower,.36,ivory);
+  rail(x,upper,5,upper,8.65,true);
+  rail(x,flights[1][1],13.69,flights[1][1],15.14,true);
+  for(const [z,y] of flights){
+   const last=z+15*tread;
+   run(x,y-.31,z,y-15*h-.31,last,.24,.22,cap);
+   rail(x,y,z,y-15*h,last,true)
+  }
+ }
+ // 实拍中的玻璃门、红底展厅牌与侧边石刻。
+ box(0,upper+1.32,6.29,4.28,2.68,.55,dark);
+ for(const side of [-1,1]){
+  box(side*.83,upper+1.16,6.59,1.6,2.32,.08,0x29505c);
+  box(side*.12,upper+1.05,6.67,.052,.68,.08,cap);
+  box(side*1.69,upper+1.16,6.65,.08,2.32,.08,cap);
+  box(side*2.79,upper+1.07,5.88,1.14,2.14,.18,ivory,side*.42)
+ }
+ box(0,upper+2.78,6.61,4.4,.99,.19,brick);
+ entrySign(0,upper+3.01,6.714,4.31,.45,['晋江市第一中学'],'#ffe7a6','#952f26');
+ entrySign(0,upper+2.55,6.714,4.31,.47,['禁毒预防教育展厅'],'#ffe7a6','#952f26');
+ box(5.65,lower+.56,17.1,2.72,1.12,.56,cap,0,0,.89);
+ entrySign(5.65,lower+.64,17.39,2.21,.69,['求 是 楼','QIUSHI BUILDING'],'#685341','#ded9ca');
+ finish('07 庭园｜求是楼外梯扶手与展厅入口');
+// 西区东端。知行楼和 W5 固定在上层，侧路仍按各自坡度进入高台。
+{
+ const top=high+lift,base=low+lift;
+ function platform(a,b,l,r,color){
+  orient((a+b)/2,(l+r)/2);
+  box(0,(top+base)/2-.12,0,b-a,top-base,r-l,0xbcae98);
+  box(0,top-.07,0,b-a,.14,r-l,color)
+ }
+ const front=-52.8;
+ platform(-116,front,23.1,38.85,stone);
+ platform(-116,-46.6,46.5,63.6,lawn);
+ platform(-116,dormWall,63.6,75.5,lawn);
+ // 内院从西侧到达连廊，东端在栏杆前收口。墙下与 W6 山墙前均为低位草坪。
+ orient(-85.45,69.5);
+ box(0,top+.012,0,60.9,.024,7.1,paving);
+ box(0,top+.036,0,60.9,.028,5.6,road);
+ for(const v of [-2.8,2.8])box(0,top+.05,v,60.9,.012,.1,ivory);
+ orient(-53.09,55.05);
+ box(0,top+.025,0,1.86,.05,16.7,paving);
+ // 知行楼梯顶接门廊，18 级分成两跑，起步落在人行道上。
+ const midV=31.5,step=(top-base-.05)/18,going=.37,landing=1.22;
+ frame(...world(front,midV),theta+Math.PI/2);
+ for(const [z,y] of [[0,top],[9*going+landing,top-9*step]]){
+  for(let k=0;k<9;k++){
+   const h=y-(k+1)*step;
+   box(0,(h+base-.1)/2,z+(k+.5)*going,9.6,h-base+.1,going,stone);
+   box(0,h-.023,z+(k+1)*going,9.48,.046,.017,trim)
+  }
+ }
+ box(0,(top-9*step+base)/2,9*going+landing/2,9.6,top-9*step-base,landing,stone);
+ surface('知行楼门阶及西区上层地台');
+ // 台阶扶手、女儿墙与内院临空护栏单独绘制，不计入地面取样。
+ for(const side of [-1,1]){
+  const x=side*4.7,y=top-9*step;
+  rail(x,top,0,y,9*going);
+  rail(x,y,9*going,y,9*going+landing);
+  rail(x,y,9*going+landing,base+.05,18*going+landing)
+ }
+ function barrier(u,v,length,angle=0){
+  frame(...world(u,v),theta+angle);
+  rail(0,top,0,top,length)
+ }
+ barrier(front-.13,23.24,3.56);
+ barrier(front-.13,36.2,2.5);
+ barrier(-59.7,23.24,6.77,Math.PI/2);
+ barrier(-58,38.7,5.07,Math.PI/2);
+ barrier(-46.75,46.65,16.8);
+ barrier(-57.8,46.65,11.05,Math.PI/2);
+ barrier(dormWall-.15,63.45,-46.6-dormWall,Math.PI/2);
+ barrier(dormWall-.15,63.45,11.9);
+ barrier(-115.85,75.35,115.7+dormWall,Math.PI/2);
+ finish('07 庭园｜知行楼外梯与宿舍挡墙护栏');
+ // 门框贴合知行楼略有偏转的端墙。
+ frame(...world(-56.15,midV),theta+Math.PI/2-.031);
+ box(0,top+1.31,.31,4.28,2.62,.62,dark);
+ for(const side of [-1,1]){
+  box(side*.92,top+1.21,.65,1.75,2.42,.085,glass);
+  box(side*.12,top+1.07,.73,.056,.72,.08,cap);
+  box(side*2.22,top+1.44,1.65,.21,2.88,.21,ivory)
+ }
+ box(0,top+2.87,1.17,5.43,.26,2.52,stone);
+ box(0,top+3.05,2.4,3.3,.71,.17,brick);
+ entrySign(0,top+3.05,2.495,3.2,.64,['知 行 楼'],'#fff2c0','#873c31');
+ finish('05 西区｜知行楼东门')
+}
+
+}
+function entranceClearance(x,z){
+ const a=(x-60)*.18964-(z-119.2)*.98185,b=(x-60)*.98185+(z-119.2)*.18964;
+ const u=(x-33)*.65244+(z-74.5)*.75784,v=-(x-33)*.75784+(z-74.5)*.65244;
+ return Math.abs(a)<5.1&&b> -5&&b<22.4||a>3.7&&a<19.6&&b>5&&b<18||
+        u> -5.4&&u<6.95&&v>4&&v<20.5
+}
+
+// 材质跟随校园米制坐标。贴图只生成一次，缩小时由 mipmap 滤掉细纹。
+function surfaceGrain(){
+ const tile=document.createElement('canvas'),size=512;
+ tile.width=tile.height=size;
+ const ctx=tile.getContext('2d'),pixels=ctx.createImageData(size,size),rgba=pixels.data;
+ let seed=7321;
+ const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const noise=new Float32Array(size*size);
+ for(let n=4;n<=256;n*=2){
+  const field=Float32Array.from({length:n*n},()=>random()-.5);
+  const at=(i,j)=>field[(j%n)*n+i%n];
+  for(let y=0,k=0;y<size;y++)for(let x=0;x<size;x++,k++){
+   const u=x*n/size,v=y*n/size,i=Math.floor(u),j=Math.floor(v);
+   const a=ease(u-i),b=ease(v-j);
+   noise[k]+=mix(mix(at(i,j),at(i+1,j),a),mix(at(i,j+1),at(i+1,j+1),a),b)*.34
+  }
+ }
+ for(let i=0;i<noise.length;i++){
+  const grain=random(),k=i*4;
+  rgba[k]=255*grain;rgba[k+1]=255*(.5+noise[i]);rgba[k+2]=128+65*noise[i]+60*(random()-.5);rgba[k+3]=255
+ }
+ // 蓝通道保存方向不同的细草叶，跨边界的笔划在另一侧接续。
+ for(let j=0;j<36000;j++){
+  const x=random()*size,y=random()*size,dx=random()*1.4-.7,shade=random()*164+44;
+  for(let k=0;k<4;k++)rgba[4*(((y+k)&511)*size+((x+k*dx)&511))+2]=shade
+ }
+ ctx.putImageData(pixels,0,0);
+ const map=new is(tile);
+ map.wrapS=map.wrapT=1000; // THREE.RepeatWrapping
+ map.anisotropy=Math.min(4,t.capabilities.getMaxAnisotropy());
+ return map
+}
+// 广场旧的线条网格只覆盖半块铺装，移除后与外围共用新砖缝。
+{
+ const geometry=p[39].geometry,index=geometry.index.array,tint=geometry.attributes.color,keep=[];
+ for(let k=0;k<index.length;k+=3){
+  if(Math.round(tint.getX(index[k])*65535)!==38278)keep.push(index[k],index[k+1],index[k+2])
+ }
+ geometry.setIndex(keep)
+}
+const grain=surfaceGrain();
+const pavement=u.clone();
+pavement.onBeforeCompile=shader=>{
+ u.onBeforeCompile(shader);
+ shader.uniforms.campusGrain={value:grain};
+ shader.vertexShader='attribute float surfaceId; flat varying float vSurface;\n'+shader.vertexShader.replace('wPos=position;','wPos=position;vSurface=surfaceId;');
+ shader.fragmentShader=`
+ flat varying float vSurface;
+ uniform sampler2D campusGrain;
+ float blockRand(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+ }
+ float lineDistance(vec2 p,vec2 a,vec2 b){
+  vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));
+ }
+ // 路面连续穿过交叉口。用相同的横断面覆盖旧路肩及旧支路残片。
+ float northCross(vec2 p,float h,float id){
+  if(p.x< -119.||p.x> -60.||p.y< -129.||p.y> -81.||h>5.1)return id;
+  vec2 uv=mat2(.885394,.464843,-.464843,.885394)*p;
+  float lane=min(lineDistance(uv,vec2(-96.,-120.5),vec2(-72.,-120.3)),lineDistance(uv,vec2(-72.,-120.3),vec2(-63.,-122.3)));
+  lane=min(lane,lineDistance(uv,vec2(-63.,-122.3),vec2(-56.,-126.6)));
+  lane=min(lane,lineDistance(uv,vec2(-56.,-126.6),vec2(-49.,-129.8)));
+  float side=min(lineDistance(uv,vec2(-50.,-129.8),vec2(-51.,-134.)),lineDistance(uv,vec2(-51.,-134.),vec2(-51.,-145.)));
+  side=min(side,lineDistance(uv,vec2(-51.,-145.),vec2(-54.,-150.)));
+  float road=min(lane-2.5,side-2.);
+  float rear=min(lineDistance(p,vec2(-104.,-92.),vec2(-85.,-99.)),lineDistance(p,vec2(-85.,-99.),vec2(-71.,-105.)));
+  rear=min(rear,lineDistance(p,vec2(-71.,-105.),vec2(-46.,-114.)));
+  float mainDist=min(lineDistance(p,vec2(-81.,-130.),vec2(-77.6,-108.)),lineDistance(p,vec2(-77.6,-108.),vec2(-74.6,-94.)));
+  mainDist=min(mainDist,lineDistance(p,vec2(-74.6,-94.),vec2(-68.7,-80.)));
+  float d=min(min(road,rear-3.),mainDist-4.);
+  if(d<0.)return 2.;
+  if(road<.48||rear<4.||mainDist<5.38)return 4.;
+  return 1.;
+ }
+ // 西区原底图的横路与现有楼间路错开数米，只重画各自接入主路的一小段。
+ float westJunction(vec2 p,float id){
+  vec2 uv=mat2(.885394,.464843,-.464843,.885394)*p;
+  float a=uv.x,b=uv.y;
+  if(b>125.&&b<130.&&a> -46.&&a< -39.&&abs(a+45.-.97*(b-125.))<1.1&&id!=2.)return 4.;
+  // 众言堂台阶前的旧支路已被截断，直接把原地表收至弯道的路缘。
+  if(a> -37.&&a< -22.&&b> -10.&&b<7.5){
+   float edge=min(-25.42-.07*(b+4.7),-25.42-.343*(b+4.7));
+   if(a<edge)return a<edge-1.43?3.:4.;
+   if(a<edge+1.6)return 2.;
+  }
+  if(length(uv-vec2(-32.,-36.57))<1.12)return 2.;
+  // W5、W6 原支路的下半段改为绿化，横向人行道与主路路缘连续。
+  if(a> -54.5&&a< -30.&&b>60.&&b<79.){
+   float edge=-35.11+.022*(b-71.)-.092*max(0.,b-73.);
+   if(a>=edge)return 2.;
+   if(a>=edge-1.37||a> -46.&&a< -44.)return 4.;
+   return 1.;
+  }
+  // 台阶在门前收成一片步行铺地，连续至道路的西侧路缘。
+  if(a> -46.&&a< -28.&&b>23.2&&b<39.45){
+   float edge=-34.4-.131*(b-31.5);
+   if(a>=edge)return 2.;
+   if(a>edge-1.4)return 4.;
+   if(abs(b-31.5)<4.8)return 3.;
+   return 1.;
+  }
+  if(a< -54.||a> -26.||b< -39.||b>104.)return id;
+  float start=b<0.?-33.3:b<31.?18.7:b<56.?42.7:b<85.?69.5:99.;
+  if(a> -33.&&b> -38.&&b< -29.&&abs(a-(-26.1+.37*(b+33.)))<4.1)return 2.;
+  float endU=b<0.?-26.6:b<31.?-28.8:-31.9;
+  if(a>endU)return id;
+  float halfWidth=b<0.?3.:b<56.?2.5:2.8;
+  float edge=abs(b-start)-halfWidth;
+  if(edge<0.)return 2.;
+  if(edge<.76&&id!=2.)return 4.;
+  if(a< -37.5&&id==2.&&abs(b-start)<9.)return 4.;
+  return id;
+ }
+ vec3 campusFinish(vec3 base,vec3 pos,float tag){
+  vec2 p=pos.xz;
+  float id=floor(tag+.5);
+  vec3 axis=normalize(cross(dFdx(pos),dFdy(pos)));
+  float pixel=max(length(dFdx(p)),length(dFdy(p)));
+  if(id>=20.){
+   id-=20.;
+   if(abs(axis.y)>.67){
+    id=westJunction(p,northCross(p,pos.y,id));
+    // 南门原斜道在楼梯两侧的余边归入草坪，保留场边横路。
+    vec2 s=mat2(.18964,.98185,-.98185,.18964)*(p-vec2(60.,119.2));
+    // 看台南端旧车道与路肩并入草地。仅楼梯正下方留一块到场边的步行铺地。
+    float lineX=81.+.075*(p.y-88.)+.104*max(0.,p.y-126.);
+    if(p.y>86.65&&p.y<150.&&abs(p.x-lineX)<3.5){
+     id=1.;
+     if(p.y<91.4&&p.x<lineX+.85)id=4.;
+    }
+    if(s.y>19.&&s.x> -3.82&&p.x<88.6&&p.y>114.&&
+       (s.x<3.82||p.x>83.75-.18*(p.y-115.)))id=3.;
+    if(abs(s.x)<6.6&&s.y> -1.&&p.x<79.+.11*(p.y-119.)&&s.y<21.5)id=1.;
+   }
+  }
+  if(id==0.)return base;
+  // 流水台阶下口的整幅铺地接到圆形广场。
+  vec2 apron=mat2(.96799,.25099,-.25099,.96799)*(p-vec2(40.,-55.));
+  if(id==1.&&pos.y<4.6&&apron.x>16.9&&apron.x<23.&&abs(apron.y)<5.)id=3.;
+  bool west=p.x< -40.&&p.y> -80.;
+  vec2 q=west?mat2(.885394,.464843,-.464843,.885394)*p:mat2(.965926,.258819,-.258819,.965926)*p;
+  vec2 uv=p*.17;
+  vec2 dx=dFdx(uv),dz=dFdy(uv);
+  vec3 grain=textureGrad(campusGrain,uv,dx,dz).rgb-.5;
+  float broadNoise=textureGrad(campusGrain,uv*.195,dx*.195,dz*.195).g-.5;
+  if(id==1.||id==8.){
+   float blade=grain.b*1.05+grain.r*.20;
+   float mottling=.09*grain.g+.145*broadNoise;
+   vec3 turf=mix(vec3(.121,.292,.086),vec3(.341,.471,.119),clamp(.48+broadNoise*.39+grain.g*.115,0.,1.));
+   if(id==8.){
+    float band=smoothstep(-.16,.16,sin((p.x*.9648-p.y*.263)*.462));
+    turf=mix(vec3(.078,.251,.061),vec3(.105,.304,.075),band)*(.8+base.g*.52);
+   }
+   return turf*(1.+blade+mottling);
+  }
+  if(id==2.)return vec3(.211,.244,.250)*(1.+.39*grain.r+.105*grain.g+.09*broadNoise);
+  if(id==3.||id==4.||id==5.){
+   if(p.x> -32.&&p.x<54.&&p.y> -40.&&p.y<18.)q=mat2(.92354,.3835,-.3835,.92354)*p;
+   // 人行道用错缝小砖，广场用方砖。远处根据屏幕像素覆盖率淡出砖缝。
+   bool curb=id==4.;
+   vec2 cell=curb?vec2(.64,.32):vec2(.88);
+   vec2 g=q/cell;
+   if(curb)g.x+=.5*mod(floor(g.y),2.);
+   vec2 dist=(.5-abs(fract(g)-.5))*cell;
+   float gap=min(dist.x,dist.y);
+   float seam=1.-smoothstep(.003,.011+pixel*.48,gap);
+   float tile=blockRand(floor(g))-.5;
+   vec3 stone=curb?vec3(.591,.533,.438):vec3(.768,.686,.547);
+   if(id==5.)stone=mix(stone,base,.60);
+   float fade=1.-smoothstep(.045,.38,pixel);
+   return stone*(1.+.12*grain.r+.043*grain.g+.035*broadNoise+fade*(.11*tile-.33*seam*min(1.,.034/max(pixel,.001))));
+  }
+  if(id==6.)return base*(1.+.25*grain.r+.065*grain.g);
+  if(id==7.){
+   vec2 wallUV=vec2(abs(axis.x)>.7?pos.z:pos.x,pos.y);
+   vec2 b=wallUV/vec2(1.6,.52);
+   b.x+=.5*mod(floor(b.y),2.);
+   vec2 joint=min(fract(b),1.-fract(b))*vec2(1.6,.52);
+   float seam=1.-smoothstep(.004,.022+pixel*.35,min(joint.x,joint.y));
+   return vec3(.486,.422,.346)*(1.+.06*grain.g+(.08*(blockRand(floor(b))-.5)-.16*seam)*(1.-smoothstep(.05,.36,pixel)));
+  }
+  return base;
+ }
+ `+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=campusFinish(diffuseColor.rgb,wPos,vSurface);');
+};
+pavement.customProgramCacheKey=()=> 'campus-ground-v1';
+const pitchMat=T.clone();
+pitchMat.onBeforeCompile=pavement.onBeforeCompile;pitchMat.customProgramCacheKey=pavement.customProgramCacheKey;
+// 原始模型用线性 16 位顶点色记录材质，新生成网格沿用同一色表。
+const codeOf=hex=>Math.round(((hex>>16)/255)**2.2*65535);
+function finishMaterials(obj,id){
+ const geo=obj.geometry,xyz=geo.attributes.position,col=geo.attributes.color;
+ const tags=new Float32Array(xyz.count);
+ const west=obj.userData.lanes,rear=obj.userData.rearSurface;
+ for(let j=0;j<tags.length;j++){
+  const r=Math.round(col.getX(j)*65535),g=Math.round(col.getY(j)*65535);
+  let type=0;
+  if(id===1){
+   if(r===18837)type=1;
+   else if(r===19407)type=2;
+   else if(r===51858||r===37008)type=4;
+   else if(r===49841)type=3;
+   else if(xyz.getZ(j)< -75&&xyz.getX(j)< -55)type=1;
+  }else if(id===39&&xyz.getY(j)<10.455&&r>45000)type=3;
+  else if(id===43)type=8;
+  else if(id===42||id===48){
+   if(r>g*1.6||g>r*1.6)type=6
+  }else if(west||rear||obj.userData.stairSurface||obj.userData.accessSurface||id===50||id===60){
+   if(r===codeOf(road)||r===codeOf(0x686d71))type=2;
+   else if(r===codeOf(lawn)&&g>r)type=1;
+   else if(r===codeOf(paving))type=4;
+   else if(r===codeOf(stone)||r===codeOf(0xe3d3b6))type=5;
+   else if(r===codeOf(0xbcae98)||r===codeOf(0xc3b49e)||r===codeOf(0xb49b7b))type=7;
+   else if(r===codeOf(0xd26650))type=6
+  }else if([53921,43147,48850,40891,38278].includes(r))type=5;
+  if((id===1||west||rear)&&type>=1&&type<=4)type+=20;
+  tags[j]=type
+ }
+ geo.setAttribute('surfaceId',new Ae(tags,1));
+ obj.material=id===43?pitchMat:pavement
+}
+p.forEach((obj,id)=>{
+ if([1,5,7,8,9,10,11,12,39,40,42,43,48,50,60].includes(id)||obj.userData.lanes||obj.userData.rearSurface||obj.userData.stairSurface||obj.userData.accessSurface)finishMaterials(obj,id)
+});
+
+// 用最终地面网格给树根定位，排除屋顶、栏杆、球架和树冠。
+{
+ const groundCells=new Map(),key=(x,z)=>x*512+z;
+ p.forEach((obj,id)=>{
+  if(![1,5,8,9,11,12,39,42,43,48,50].includes(id)&&!obj.userData.lanes&&!obj.userData.rearSurface&&!obj.userData.stairSurface)return;
+  const g=obj.geometry,idx=g.index.array,xyz=g.attributes.position,src=obj.userData.sourceHeight;
+  const vertices=Array.from({length:xyz.count},(_,j)=>[xyz.getX(j),xyz.getY(j),xyz.getZ(j)]);
+  for(let i=0;i<idx.length;i+=3){
+   const j=idx[i],k=idx[i+1],l=idx[i+2];
+   if(src&&Math.max(src[j],src[k],src[l])>({5:3.35,12:5.7,39:3.6,42:.28,48:3.4}[id]??6.65))continue;
+   const a=vertices[j],b=vertices[k],c=vertices[l];
+   const ax=a[0]-c[0],az=a[2]-c[2],bx=b[0]-c[0],bz=b[2]-c[2],det=ax*bz-az*bx;
+   if(Math.abs(det)<1e-6)continue;
+   const tri={a,b,c,ax,az,bx,bz,det,road:g.attributes.surfaceId?.getX(j)%20===2};
+   const lo=Math.floor(Math.min(a[0],b[0],c[0])/5),hi=Math.floor(Math.max(a[0],b[0],c[0])/5);
+   const left=Math.floor(Math.min(a[2],b[2],c[2])/5),right=Math.floor(Math.max(a[2],b[2],c[2])/5);
+   for(let u=lo;u<=hi;u++)for(let v=left;v<=right;v++){
+    const cell=key(u,v);
+    if(!groundCells.has(cell))groundCells.set(cell,[]);
+    groundCells.get(cell).push(tri)
+   }
+  }
+ });
+ function rootAt(x,z){
+  let level=-1,road=false;
+  for(const t of groundCells.get(key(Math.floor(x/5),Math.floor(z/5)))||[]){
+   const {a,b,c,ax,az,bx,bz,det}=t,dx=x-c[0],dz=z-c[2];
+   const f=(dx*bz-dz*bx)/det,g=(dz*ax-dx*az)/det;
+   if(f<-.00001||g<-.00001||f+g>1.00001)continue;
+   const h=c[1]+f*(a[1]-c[1])+g*(b[1]-c[1]);
+   if(h>level){level=h;road=t.road}
+  }
+  return {level,road}
+ }
+ function fixRoots(obj,id){
+  const g=obj.geometry,xyz=g.attributes.position,source=obj.userData.sourceHeight;
+  const records=obj.userData.treeRecords||[],col=g.attributes.color;
+  const removed=new Uint8Array(xyz.count),present=new Uint8Array(xyz.count);
+  for(const j of g.index.array)present[j]=1;
+  if(id>=54&&id<=57){
+   for(let first=0;first<(id===57?2394:xyz.count);){
+    // 原始模型中大树、细树、棕榈分别以 20、12、16 个树干顶点开头。
+    const count=id===57?126:Math.round(col.getX(first+12)*65535)===14629?107:32;
+    const n=count===107?20:count===32?12:16;
+    let x=0,z=0,y=Infinity,live=0;
+    for(let j=first;j<first+n;j++){
+     x+=xyz.getX(j);z+=xyz.getZ(j);y=Math.min(y,source[j]);live+=present[j]
+    }
+    if(live>=n*.75)records.push({first,end:first+count,x:x/n,z:z/n,y});
+    else removed.fill(1,first,first+count);
+    first+=count
+   }
+  }
+  for(const {first,end,x,z,y} of records){
+   if(entranceClearance(x,z)){removed.fill(1,first,end);continue}
+   const hit=rootAt(x,z);
+   if(hit.level<0||hit.road&&id!==57){
+    removed.fill(1,first,end);continue
+   }
+   for(let j=first;j<end;j++)xyz.setY(j,hit.level-.065+source[j]-y)
+  }
+  // 原先的清理按三角形执行。对保留的整株从原索引恢复枝叶，已移除的树不留碎片。
+  const indices=id>=54&&id<=57?E(y.meshes[y.nodes[id].mesh].primitives[0].indices).array:g.index.array;
+  const keep=[];
+  for(let j=0;j<indices.length;j+=3){
+   const a=indices[j];
+   if(removed[a]||id===57&&a>=2394&&!present[a])continue;
+   keep.push(a,indices[j+1],indices[j+2])
+  }
+  g.setIndex(keep);
+  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
+ }
+ p.forEach((obj,i)=>{if(i>=54&&i<=57||obj.userData.treeRecords)fixRoots(obj,i)})
+}
+
+ for(const obj of e.children){
+  if(!obj.isMesh||p.includes(obj)||!obj.material.map||obj.position.y<=0)continue;
+  if(obj.userData.finalLevel)continue;
+  if(obj.position.x>0)obj.position.y+=obj.position.z<0?east(obj.position.x,obj.position.z)[0]-.14:outer;
+  else if(obj.position.z> -100)obj.position.y+=lift
+ }
+}
+
 }
 }
 let U=!0,I=null,P=!1,L=!1,M=0,v=0,R=.6,Z=700,W=0,q=1,K=1,V=new H,nt=H,X=[["day","\u6674\u663C",[380,585,322],16773074,2.83,15005439,16113612,1.71,0],["sunset","\u65E5\u66AE",[420,244,333],16757607,3.67,16768973,14927589,1.38,.13],["night","\u591C\u666F",[-335,489,288],10930943,1.04,11389695,9015992,.72,.92]];function ot(A){W=A,document.body.dataset.light=A,ut.forEach((vt,ee)=>ci(vt,A===ee));let[b,O,N,z,et,j,bt,Wt,Ot]=X[A];if(s.position.set(...N),s.color.set(z),s.intensity=et,A===0&&(M>=8||[2,3,6].includes(M))){let vt=yt[M],ee=new nt(vt[3][0]-vt[2][0],0,vt[3][2]-vt[2][2]).normalize();s.position.set((ee.x-.36)*374,553,(ee.z-.15)*374),s.intensity=2.2}r.color.set(j),r.groundColor.set(bt),r.intensity=(M>=8||[2,3,6].includes(M))&&A===0?2.05:Wt,C.value=Ot,t.shadowMap.needsUpdate=!0,U=!0}let ut=X.map(([A,b],O)=>li("light",A,b,()=>ot(O)));ot(0);let yt=[["start","\u6821\u56ED\u5168\u666F",[3,8,4],[387,664,608],20,[0,0,0]],["gate","\u5317\u5927\u95E8",[-80.8,6.45,-129.8],[-86.7,7.15,-159.5],42,[-81,12,-130]],["plaza","\u6E05\u534E\u95E8",[46,9.5,-83],[175,30,-116],35,[118,8,-99]],["gate","\u5357\u5F00\u95E8",[47,8.6,135],[59,11.4,183],40,[48,11,140]],["bldg","\u5317\u9662",[-13,14,-77],[86,122,-26],42,[-13,24,-77]],["bldg","\u5357\u9662",[30,12,41],[104,119,127],41,[32,23,41]],["field","\u7530\u5F84\u573A",[116,3,30],[181,147,197],46,[121,2,21]],["map","\u4FEF\u89C6\u56FE",[10,8,14],[10,800,14.09],14,[0,0,0]]];for(let[A,b]of Object.entries({2:["plaza","\u6E05\u534E\u95E8",[109.6678,8.06,-98.2512],[171.8767,14.6,-104.4528],31.239,[109.6678,8.06,-98.2512]],3:["gate","\u5357\u95E8",[50.3873,8.743,139.6878],[55.7715,5.35,166.0243],38.974,[50.3873,8.743,139.6878]],6:["field","\u7530\u5F84\u573A",[110.4719,5.8,29.1435],[179.5454,66,-127.335],39.369,[110.4719,5.8,29.1435]],8:["bldg","\u535A\u8D24\u697C",[20.1171,14.53,3.2999],[2.5447,7.48,-44.6255],45.372,[20.1171,14.53,3.2999]],9:["hall","\u4F17\u8A00\u5802",[-48.0941,12.93,12.8611],[-11.4595,8.38,-5.1456],44.349,[-48.0941,12.93,12.8611]],10:["arch","\u897F\u4FA7\u5165\u53E3",[-43.736,8.28,-69.747],[-62.0535,6.48,-53.7226],42.298,[-43.736,8.28,-69.747]],11:["arch","\u5E7F\u573A\u5165\u53E3",[.2943,9.5,-58.2521],[5.8996,6.69,-33.2697],48.642,[.2943,9.5,-58.2521]],12:["flag","\u5347\u65D7\u53F0",[30.8,12.68,-28.1],[22.4357,9.3,-5.3288],53.078,[30.8,12.68,-28.1]],13:["globe","\u5730\u7403\u4EEA",[69.3753,6.86,-85.906],[83.8207,8.8,-93.8142],34.283,[69.3753,6.86,-85.906]],14:["led","\u5E7F\u573A\u5927\u5C4F",[-42.874,11.15,-26.4534],[-21.0812,6.3,11.5952],49.21,[-42.874,11.15,-26.4534]],15:["run","\u8DD1\u9053\u8FB9",[95.682,5.8,59.2955],[73.631,6.43,-19.6856],40.42,[95.682,5.8,59.2955]],16:["bldg","\u4E34\u573A\u6559\u5B66\u697C",[65.3379,14.5,35.4368],[150.3886,7.6,9.0362],40.868,[65.3379,14.5,35.4368]],17:["ss","\u614E\u601D\u697C",[-56.4969,16.84,-77.9439],[-77.4461,5.95,-73.1328],54.181,[-56.4969,16.84,-77.9439]],18:["steps","\u770B\u53F0",[69.3728,5.57,31.2273],[89.0251,13.8,-38.4971],47.526,[69.3728,5.57,31.2273]],19:["led","\u5927\u5C4F\u95E8\u5385",[-28.06,10.62,-29.1197],[-27.2993,6.7,2.7043],36.002,[-28.06,10.62,-29.1197]],20:["steps","\u6821\u95E8\u53F0\u9636",[117.3546,5.43,-99.348],[143.7258,2.81,-102.6756],57.272,[117.3546,5.43,-99.348]]}))yt[+A]=b;let Nt,$t,Y=null;function st(A,b,O,N,z,et=!1){let j=(b-v)%(2*_e);j>_e&&(j-=2*_e),j<-_e&&(j+=2*_e),I={t:performance.now(),start:V.clone(),end:A,angle:v,da:j,pitch:R,delta:O-R,dist:Z,endD:N,fov:n.fov,endF:z,duration:et||matchMedia("(prefers-reduced-motion: reduce)").matches?1:950},U=!0}let mt=!0,rt=yt.map(([A,b],O)=>O===7?null:li("nav",A,b,()=>ce(O),b)),Et=Tt("flip"),Ct=[[0,6,15,16,2,3,17,11,14],[0,1,4,5,8,9,10,12,13,18]];function Dt(A){mt=A;let b=Ct[A?0:1];rt.forEach((O,N)=>{O&&(O.hidden=!b.includes(N))});for(let O of b)Tt("nav").append(rt[O]);Et.innerHTML=Bn("more")+(A?"\u66F4\u591A\u697C\u666F":"\u64CD\u573A\u4E0E\u6821\u95E8"),Et.title=A?"\u5317\u5927\u95E8\u3001\u5357\u5317\u9662\u3001\u535A\u8D24\u697C\u3001\u4F17\u8A00\u5802\u3001\u897F\u4FA7\u5165\u53E3\u4E0E\u5730\u7403\u4EEA":"\u67E5\u770B\u4E24\u5EA7\u6821\u95E8\u3001\u64CD\u573A\u548C\u614E\u601D\u697C",Tt("nav").scrollLeft=0}Et.onclick=()=>Dt(!mt),Dt(!0);let Gt=[["A1","\u614E\u601D\u697C",-21.41,-100.27,!1],["A2","\u5317\u9662 \xB7 \u4E1C\u7FFC",15.18,-89.97,!1],["A3","\u5317\u9662 \xB7 \u5E7F\u573A\u5165\u53E3",-1.35,-62.33,!1],["A4","\u5317\u9662 \xB7 \u897F\u4FA7\u5165\u53E3",-34.15,-68.56,!1],["A5","\u5317\u9662 \xB7 \u5927\u5C4F\u95E8\u5385",-34.15,-43.36,!0],["B1","\u535A\u8D24\u697C",20.32,13.55,!1],["B2","\u5357\u9662 \xB7 \u4E34\u64CD\u573A\u7ACB\u9762",62.06,44.44,!1],["B3","\u5357\u9662 \xB7 \u4E2D\u7FFC",23.31,43.9,!1],["B4","\u5357\u9662 \xB7 \u77ED\u7FFC\u53CA\u5706\u9876",33.33,61.25,!1],["B5","\u5357\u9662 \xB7 \u5357\u7FFC",56.37,75.61,!1],["W1","\u7EA2\u74E6\u5C0F\u9662",-117.61,-16.8,!1],["W2","\u505C\u8F66\u576A\u5357\u4FA7\u6298\u5F62\u697C",-78.59,-17.89,!0],["W3","\u4F17\u8A00\u5802",-78.86,28.18,!1],["W4","\u897F\u533A\u6761\u697C\u4E00",-73.55,68.05,!1],["W5","\u897F\u533A\u6761\u697C\u4E8C",-40.03,71.58,!1],["W6","\u897F\u533A\u6761\u697C\u4E09",-37.94,111.65,!1],["W7","\u897F\u533A\u6761\u697C\u56DB",-20.87,142.27,!1],["W8","\u897F\u5357\u7EFF\u9876\u697C",-99.73,125.74,!1],["W9","\u7EFF\u9876\u697C\u5317\u4FA7\u957F\u697C",-129.81,103.79,!1],["W10","\u5357\u7F18\u4F4E\u9876\u5EFA\u7B51",-69.65,162.06,!0],["W11","\u897F\u7F18\u7EA2\u9876\u5C0F\u697C",-135.23,78.59,!0],["E1","\u7530\u5F84\u573A\u5357\u4FA7\u573A\u9986",119.51,127.91,!1]].map(([A,b,O,N,z])=>{let et=p.find(ee=>ee.name.includes("\uFF5C"+A+" "));et.geometry.computeBoundingBox();let j=et.geometry.boundingBox,bt=j.max.y,Wt=j.getCenter(new nt),Ot=j.getSize(new nt),vt=document.createElement("button");return vt.className="place tag"+A[0]+(z?" uncertain":""),vt.title=b+(z?" \xB7 \u8F6E\u5ED3\u5F85\u6838\u5B9E":""),vt.textContent=A,vt.setAttribute("aria-label",A+" "+b),vt.onclick=()=>{let ee={A1:17,A3:11,A4:10,A5:14,B1:8,B2:16,W3:9,E1:15}[A];if(ee){ce(ee);return}L&&ct(!1),w(-1);let se=A==="A2"?1.797:A==="B2"?1.77:A.startsWith("W")?-.45:A==="B1"?2.81:A==="A1"?2.9:A==="B5"?.12:-.25,xe=Math.max(67,Math.hypot(Ot.x,Ot.z)*1.72)*Math.max(1,Math.min(2.2,1.15*K/q));st(Wt,se,.81,xe,37),hi(A+"  "+b+(z?" \xB7 \u8F6E\u5ED3\u5F85\u6838\u5B9E":""),3600)},vt.hidden=!0,Tt("pins").append(vt),{el:vt,q:new nt(O,bt+1.2,N)}});function ae(){let A=[];for(let{q:b,el:O}of Gt){if(!P||L){O.hidden=!0;continue}let N=b.clone().project(n),z=(N.x+1)*q*.5,et=(1-N.y)*K*.5;if(z<16||z>q-16||et<(q<600?76:68)||et>K-(q<600?84:90)||N.z>1||N.z<-1||A.some(j=>Math.abs(j[0]-z)<(q<550?23:31)&&Math.abs(j[1]-et)<(q<550?16:23))){O.hidden=!0;continue}A.push([z,et]),O.hidden=!1,O.style.left=z+"px",O.style.top=et+"px"}}function w(A){A!==0&&A!==7&&A>=0&&!Ct[mt?0:1].includes(A)&&(Ct[0].includes(A)?Dt(!0):Ct[1].includes(A)&&Dt(!1)),M=A;let b={2:"\u4ECE\u6E05\u534E\u95E8\u4E0A\u53F0\u9636",3:"\u8D70\u4E0A\u5357\u95E8\u77F3\u9636",6:"\u8D70\u4E0A\u770B\u53F0",10:"\u8D70\u8FDB\u5185\u9662",11:"\u8D70\u8FDB\u5185\u9662",14:"\u770B\u95E8\u5385\u7EC6\u8282",15:"\u8D70\u4E0A\u770B\u53F0",16:"\u8D70\u4E0A\u770B\u53F0",18:"\u8D70\u4E0A\u770B\u53F0",19:"\u8FD4\u56DE\u5E7F\u573A\u5927\u5C4F",20:"\u4ECE\u6E05\u534E\u95E8\u4E0A\u53F0\u9636"};Tt("enter").hidden=!b[A],b[A]&&(Tt("enter").innerHTML=Bn([14,19].includes(A)?"focus":"walk")+b[A]),document.body.classList.toggle("near",L||A>=8||[2,3,6].includes(A)),Tt("subtitle").textContent=L?"\u77F3\u9F13\u5C71 \xB7 \u6B65\u884C":A>=8||[2,3,6].includes(A)?yt[A][1]+([14,19].includes(A)?" \xB7 \u4F4D\u7F6E\u6682\u5B9A":""):"\u9752\u9633 \xB7 \u77F3\u9F13\u5C71",L||ot(W),rt.forEach((O,N)=>O&&ci(O,N===A)),ci($t,A===7),document.body.classList.toggle("detail",A!==0&&A!==7),rt[A]&&!rt[A].hidden&&rt[A].scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"})}function ce(A,b=!1){L&&ct(!1),A===7&&!P&&(P=!0,ci(Tt("labels"),!0)),A>=0&&A!==7&&P&&M!==A&&(P=!1,ci(Tt("labels"),!1)),w(A);let[O,N,z,et,j]=yt[A],bt=new nt(...z),Wt=new nt(...et).sub(bt),Ot=Wt.length(),vt=Math.atan2(Wt.x,Wt.z),ee=Math.asin(Wt.y/Ot),se=q/K;if(A===0||A===7){let xe=A===0?446:371,Ie=A===0?296:379;A===0&&se<.86&&(vt=.12,ee=.99,xe=392,Ie=380),Ot=Math.max(xe/se,Ie/(1-Math.min(.36,151/K)))/(2*Math.tan(j*_e/360))+(A===0?70:26),bt.y=A===0?se<.86?8:-27:.5}else if(A>=8||A===2||A===3||A===6){let xe=Math.max(1,Math.min(3.45,1.51/se)),Ie=Math.min(86,Math.atan(Math.tan(j*_e/360)*xe*1.09)*360/_e);Ot*=Math.min(1.47,Math.max(1,xe*Math.tan(j*_e/360)/Math.tan(Ie*_e/360))),st(bt,vt,ee,Ot,Ie,b);return}else Ot*=Math.max(1,Math.min(2.6,1.37/se));st(bt,vt,ee,Ot,j,b)}function Bt(){q=innerWidth,K=innerHeight,t.setSize(q,K,!1),n.aspect=q/K,!L&&M>=0&&ce(M,!0),U=!0}function kt(){n.fov=Be(n.fov,8,94),n.near=L?.075:Math.max(.09,Z*.018,Z-300),n.far=Math.max(3800,Z+1e3),n.updateProjectionMatrix();let A=new nt(On(v)*Mn(R),On(R),Mn(v)*Mn(R));L?(n.position.copy(V),n.lookAt(V.clone().sub(A))):(n.position.copy(V).addScaledVector(A,Z),n.lookAt(V)),n.updateMatrixWorld(),Tt("needle").setAttribute("transform","rotate("+v*180/_e+" 24 24)"),ae(),t.render(e,n),U=!1}function xt(A){if(playing){U=true;zoom=Be(zoom*A,2,11);return}Y=null,I=null,L?(V.addScaledVector(n.getWorldDirection(new nt),(1-A)*6),at()):Z=Be(Z*A,3.2,Math.max(3500,2500*K/q)),U=!0}function te(){L&&ct(!1),P=!P,P&&hi("\u70B9\u51FB\u7F16\u53F7\u67E5\u770B\u697C\u4F53",1700),ci(Tt("labels"),P),U=!0}Tt("labels").onclick=te;let Mt=new Di,S=new nt(0,-1,0),g=new nt,B=p.filter(A=>A.name.startsWith("01 ")||A.name.includes("\u5929\u7136\u8349\u576A")||A.name.includes("\u7530\u5F84\u573A\u7EA2\u8272"));function $(){Mt.set(g.set(V.x,50,V.z),S);let A=Mt.intersectObjects(B,!1)[0];return Math.max(0,A?.point.y||0)+1.78}let Q=0,J={},_t=0;function at(){V.y=Math.min(160,$()+_t),V.x=Be(V.x,-201,202),V.z=Be(V.z,-200,205)}function ct(A=!L){if(L!==A){if(I=null,J={},L=A,document.body.classList.toggle("walk",L),Tt("walker").hidden=!L,ci(Nt,L),Y=null,A){Q=M>=0&&M!==7?M:0,w(-1);let b=[[-84,1.78,-148,-2.97,-.16],[-84,1.78,-148,-2.97,-.16],[136.2957,1.78,-98.9724,1.84167,-.13],[53.715,1.78,157.1741,.19199,-.13],[7,1.78,-20,.46,-.25],[44,1.78,111,.17,-.2],[120.9493,1.78,-30.513,2.8318,-.085],null,[11.6769,1.78,-16.7135,-2.74802,-.13],[-27.5143,1.78,3.2777,2.05949,-.13],[-52.6067,1.78,-62.6006,-.90757,-.13],[6.9737,1.78,-37.4481,.31067,-.13],[34.2558,1.78,-11.639,.19199,-.34],[82.3972,1.78,-93.6775,2.12092,-.184],[-25.2401,1.78,1.7664,.58818,-.13],[75.8054,1.78,-10.9499,3.3903,-.024],[103.2805,1.78,24.056,1.83696,-.29],[-71.2629,1.78,-72.8041,-1.15192,-.39],[75.8531,1.78,4.5846,2.13367,-.168],[-22.4768,1.78,-13.0342,.37874,-.13],[131.83,1.78,-108.775,1.84167,-.13]][Q];V.set(...b.slice(0,3)),_t=0,at(),v=b[3],R=b[4],n.fov=66,hi("\u62D6\u52A8\u73AF\u89C6 \xB7 WASD \u79FB\u52A8 \xB7 Q / E \u5347\u964D \xB7 Esc \u9000\u51FA",3100)}else Z=8,V.addScaledVector(n.getWorldDirection(new nt),Z),ce(Q,!0);U=!0}}let Vt={10:[-46.1,67.9,-52,-7.2,23.5,9100,"\u5DF2\u5230\u5185\u9662"],11:[.6,57.3,17.8,-28.5,22.3,10900,"\u5DF2\u5230\u5185\u9662"],2:[118.15486,99.45604,105.52,-18.11,35.65,13200,"\u5DF2\u5230\u5730\u7403\u4EEA\u5E7F\u573A"],3:[48.23753,-140.10564,11,-18.61,-1.94,7300,"\u5DF2\u5230\u5357\u95E8"],6:[67.98754,-5.69248,105.25,-17.2,8.28,10200,"\u5DF2\u5230\u770B\u53F0"]};Tt("enter").onclick=()=>{if(M===14||M===19){ce(M===14?19:14);return}let A=[15,16,18].includes(M)?6:M===20?2:M;Vt[A]&&(ct(!0),Y={id:A,route:Vt[A],start:performance.now(),first:!0},dt(Y.start),hi({2:"\u4ECE\u82B1\u575B\u65C1\u4E0A\u53F0\u9636",3:"\u8D70\u8FD1\u5357\u95E8",6:"\u6CBF\u770B\u53F0\u53F0\u9636\u4E0A\u884C",10:"\u4ECE\u897F\u4FA7\u4E0A\u53F0\u9636",11:"\u6CBF\u7F13\u5761\u8FDB\u5165\u5317\u9662"}[A]+" \xB7 \u62D6\u52A8\u73AF\u89C6",2300))};function tt(A){return A=Be(A,0,1),A*A*(3-2*A)}function dt(A){let{route:[b,O,N,z,et,j,bt],start:Wt,id:Ot}=Y,vt=Be((A-Wt)/j,0,1),ee=tt(Ot===6?vt/.8:vt),se=z+(et-z)*ee,xe=N*_e/180,Ie=0,Pe=0;Ot===10&&(Ie=1.85*tt((se-14.4)/8.7),Pe=-.273*tt((vt-.73)/.27)),Ot===11&&(Pe=.293*tt((vt-.73)/.27)),Ot===2&&(Ie=-5.33+5.33*Be((se+7.11)/5.9,0,1),Pe=-.227*(tt((se+16)/10)-tt((se+2)/10))),Ot===3&&(Ie=2.12,Pe=.103*tt(vt)),Ot===6&&(Pe=-2.91*tt((vt-.754)/.246)),V.x=b-se*On(xe)+Ie*Mn(xe),V.z=-O-se*Mn(xe)-Ie*On(xe);let ui=$();V.y=Y.first?ui:V.y+.67*(ui-V.y),Y.first=!1,v=xe+Pe,R=Ot===6?-.17+.294*tt((vt-.71)/.27):Ot===3?-.179-.012*tt(vt):Ot===2?-.098:-.061+.033*Math.sin(_e*vt*2),n.fov=67,U=!0,vt>=1&&(Y=null,hi(bt+" \xB7 \u62D6\u52A8\u73AF\u89C6\uFF0C\u6309 Esc \u8FD4\u56DE",2550))}li("tools","reset","\u56DE\u5230\u5168\u666F",()=>ce(0)),$t=li("tools","map","\u4FEF\u89C6\u56FE",()=>ce(M===7?0:7)),Nt=li("tools","walk","\u81EA\u7531\u6F2B\u6E38",()=>ct()),Tt("tools").append(document.createElement("hr")),li("tools","plus","\u653E\u5927",()=>xt(.78)),li("tools","minus","\u7F29\u5C0F",()=>xt(1/.78)),Array.from(Tt("walker").querySelectorAll("button")).forEach((A,b)=>{let O=["w","a","s","d","q","e"][b];if(!O){A.onclick=()=>ct();return}A.onpointerdown=N=>{Y=null,A.setPointerCapture(N.pointerId),J[O]=!0,N.preventDefault()},A.onpointerup=A.onpointercancel=A.onlostpointercapture=()=>J[O]=!1}),window.addEventListener("keydown",A=>{if(Tt("about").open||Tt("sheet").open)return;let b=A.key.toLowerCase();Y=null,J[b]=!0,!A.repeat&&(b==="f"?ct():b==="escape"?L?ct(!1):ce(0):b>="1"&&b<="8"&&b.length===1?ce(+b-1):b==="l"?te():b==="+"||b==="="?xt(.8):b==="-"&&xt(1.25))}),window.addEventListener("keyup",A=>J[A.key.toLowerCase()]=!1),window.addEventListener("blur",()=>{J={},St.clear()});let St=new Map,Rt=()=>[...St.values()];function ft(A,b){if(playing)return;let O=(L?10:Z)*2*Math.tan(n.fov*_e/360)/K;V.x+=O*(-A*Mn(v)+b*On(v)),V.z+=O*(A*On(v)+b*Mn(v))}i.oncontextmenu=A=>A.preventDefault(),i.onpointerdown=A=>{if(playing&&A.pointerType==="mouse")return;Y=null,i.setPointerCapture(A.pointerId),St.set(A.pointerId,{x:A.clientX,y:A.clientY}),I=null},i.onpointermove=A=>{if(!St.has(A.pointerId))return;let b=St.get(A.pointerId),O=A.clientX-b.x,N=A.clientY-b.y;if(playing){v-=O*.005;R=Be(R+N*.005,-.09,1.3)}else if(St.size===2){let[z,et]=Rt(),j=Math.hypot(z.x-et.x,z.y-et.y);b.x+=O,b.y+=N;let bt=Math.hypot(z.x-et.x,z.y-et.y);j>6&&bt>6&&xt(j/bt),ft(O*.5,N*.5)}else A.buttons&2||A.shiftKey||A.buttons===4?ft(O,N):(v-=O*(L?.0045:.006),R=Be(R+N*(L?.0045:.005),L?-1.47:.024,1.57077)),b.x+=O,b.y+=N;!L&&M>=0&&w(-1),L&&at(),U=!0},i.onpointerup=i.onpointercancel=i.onlostpointercapture=A=>St.delete(A.pointerId),i.addEventListener("wheel",A=>{A.preventDefault(),xt(Math.exp(Be(A.deltaY*(A.deltaMode===1?.044:.0014),-.45,.45)))},{passive:!1}),i.ondblclick=A=>{if(playing||L)return;let b=new Di;b.setFromCamera(new Zt(A.clientX*2/q-1,1-A.clientY*2/K),n);let O=b.intersectObjects(p,!1)[0];O&&(w(-1),st(O.point,v,R,Math.min(148,Math.max(9,Z*.49)),38))},window.addEventListener("resize",Bt),Bt();let stepTimeLast=0,playing=false,dy=0,floorY=0,stepTime=0,zoom=6,padX=0,padY=0,fast=false;
 // 编号和聚焦点跟随建筑几何中心。
-for(const id of [2,4,5,6,7,8,9,10,12,13,14]){
- const code='W'+id,object=p.find(item=>item.name.includes('｜'+code+' '));
- const title=object.name.split('｜')[1].slice(code.length+1);
+for(const code of [...[2,4,5,6,7,8,9,10,12,13,14].map(id=>'W'+id),'WC','B4']){
+ const object=p.find(item=>item.name.includes('｜'+code+' '));
+ const title=code==='B4'?'求是楼':object.name.split('｜')[1].slice(code.length+1);
  object.geometry.computeBoundingBox();
  const bounds=object.geometry.boundingBox,center=bounds.getCenter(new H),size=bounds.getSize(new H);
  let pin=Gt.find(item=>item.el.textContent===code);
@@ -4900,12 +6035,12 @@ for(const id of [2,4,5,6,7,8,9,10,12,13,14]){
   Tt('pins').append(pin.el);Gt.push(pin)
  }
  pin.q.set(center.x,bounds.max.y+1.2,center.z);
- pin.el.className='place tagW';pin.el.title=title;
+ pin.el.className=code==='B4'?'place tagB':'place tagW';pin.el.title=title;
  pin.el.setAttribute('aria-label',code+' '+title);
  pin.el.onclick=()=>{
   if(L)ct(false);
   w(-1);
-  st(center,-.45,.77,Math.max(72,size.length()*1.68)*Be(1.15*K/q,1,2.2),37);
+  st(center,code==='B4'?-.86:code==='WC'?.85:-.45,.77,Math.max(code==='WC'?36:72,size.length()*1.68)*Be(1.15*K/q,1,2.2),37);
   hi(code+'  '+title,3200)
  }
 }
@@ -4967,20 +6102,26 @@ for(const side of [-1,1]){
  }}
 function HGroup(){return new be(cube,new Pi({visible:false}))}
 const shade=block(e,0x132a36,0,0,0,.72,.008,.49);shade.material.transparent=true;shade.material.opacity=.27;
+const westAngle=27.7*Math.PI/180,westCos=Math.cos(westAngle),westSin=Math.sin(westAngle);
+const westPoint=(u,v)=>[westCos*u+westSin*v,westCos*v-westSin*u];
 const westStarts=[
+ ['南门体育场大楼梯',56.1,118.45,-1.762],
+ ['求是楼外梯',15.95,89.18,-.86],
  ['翔美楼与众言堂',-55.32,-8.57,2.054],
  ['地理生物园',-83.07,-38.84,-2.658],
  ['花果园坡道',-165.342,-43.87,-1.68],
  ['非机动车停车棚',-153.93,-93.12,.483],
- ['W5、W6 长坡',-12.99,85.32,2.054],
+ ['知行楼前台阶',...westPoint(-39,31.5),2.054],
+ ['W5、W6 挡墙',...westPoint(-37,69.5),2.054],
  ['W7、W10 短坡',-28.35,126.73,2.054],
  ['女生宿舍与食堂',-77.2,118.7,2.054],
  ['教师宿舍',-145,-96,-.14],
- ['西南宿舍',-138,158,3.08]
+ ['西南宿舍',-138,158,3.08],
+ ['花果园小楼梯',...p.find(obj=>obj.userData.gardenStart).userData.gardenStart]
 ];
 for(const [name] of westStarts)Tt('place').add(new Option(name));
 function spawn(){
- const [x,z,angle]=[[58.225,156.30,.192],[136.2957,-98.9724,1.842],[120.949,-30.513,2.832],[6.974,-37.448,.311],[-52.607,-62.6,-.908],[-83.79,-150.41,-2.90],[78,140.7,-1.391],[66.74,-54.03,2.303],...westStarts.map(([,x,z,angle])=>[x,z,angle])][Tt('place').selectedIndex];
+ const [x,z,angle]=[[58.225,156.30,.192],[136.08,-99.87,1.826],[120.949,-30.513,2.832],[6.974,-37.448,.311],[-52.607,-62.6,-.908],[-83.79,-150.41,-2.90],[78,140.7,-1.391],[58.73,-62.44,1.8245],...westStarts.map(([,x,z,angle])=>[x,z,angle])][Tt('place').selectedIndex];
  V.set(x,0,z);floorY=$()-1.78;V.y=floorY;dy=0;v=hero.rotation.y=angle;R=Tt("place").selectedIndex>=5?-.066:.18;zoom=6;J={};U=true
 }
 function mode(on){if(!on)releaseLook();
@@ -5052,10 +6193,10 @@ refreshLook();
 // 从当前场景的三角面计算俯视高度，单独标记建筑投影。
 const dialog=Tt('terrain'),canvas=Tt('terrainCanvas'),ctx=canvas.getContext('2d');
 const readout=Tt('terrainReading'),mark=Tt('terrainMark'),save=Tt('terrainSave');
-const c=Math.cos(27.7*Math.PI/180),s=Math.sin(27.7*Math.PI/180);
+const c=westCos,s=westSin;
 const ink='#163740',muted='#536b72',paper='#f8faf6',red='#a53422';
 const palette=['#3869a0','#508cbb','#66b5bd','#a0d5bc','#d2e5a6','#efda86','#f5b769','#dc7650'];
-const westPoint=(u,v)=>[c*u+s*v,c*v-s*u];
+
 const westGround=p.find(mesh=>mesh.userData.lanes),ramps=westGround.userData.lanes;
 let west=true,gridY,cover,px,py,width,height,scale,base=null;
 function project(x,z){
@@ -5072,7 +6213,8 @@ function paintMesh(mesh,isBuilding,limit){
  }
  for(let i=0;i<idx.length;i+=3){
   const a=idx[i],b=idx[i+1],d=idx[i+2],ya=xyz.getY(a),yb=xyz.getY(b),yd=xyz.getY(d);
-  if(!isBuilding&&(Math.max(ya,yb,yd)>limit||Math.min(ya,yb,yd)<-.01))continue;
+  const src=mesh.userData.sourceHeight;
+  if(!isBuilding&&src&&(Math.max(src[a],src[b],src[d])>limit||Math.min(src[a],src[b],src[d])<-.01))continue;
   const ax=xy[2*a],ay=xy[2*a+1],bx=xy[2*b],by=xy[2*b+1],dx=xy[2*d],dy=xy[2*d+1];
   const l=Math.max(0,Math.floor(Math.min(ax,bx,dx))),r=Math.min(width-1,Math.ceil(Math.max(ax,bx,dx)));
   const t=Math.max(0,Math.floor(Math.min(ay,by,dy))),h=Math.min(height-1,Math.ceil(Math.max(ay,by,dy)));
@@ -5109,7 +6251,10 @@ function draw(w){
  const ground=[[1,6],[2,6],[5,4.85],[7,6],[8,6],[9,5],[10,1],[11,4],[12,6],[39,5.8],[40,5.8],[42,.4],[43,.4],[46,3.4],[48,3.36],[50,3.3],[53,3.3],[60,3.45]];
  for(const [id,max] of ground)paintMesh(p[id],false,max);
  paintMesh(westGround,false,6.65);
+  paintMesh(p.find(mesh=>mesh.userData.rearSurface),false,11);
+  paintMesh(p.find(mesh=>mesh.userData.stairSurface),false,11);
  paintMesh(p.find(mesh=>mesh.name.includes('非机动车停车棚')),true,0);
+ for(const m of p)if(m.userData.accessSurface)paintMesh(m,false,20);
  const buildings=Gt.map(({el})=>{
   const code=el.textContent,mesh=p.find(m=>m.name.includes('｜'+code+' '));
   if(code!=='E1')paintMesh(mesh,true,0);
@@ -5119,7 +6264,7 @@ function draw(w){
  const rgb=palette.map(col=>[1,3,5].map(k=>parseInt(col.slice(k,k+2),16)));
  for(let k=0;k<gridY.length;k++){
   const val=gridY[k];
-  const a=Math.max(0,Math.min(6.999,val)),j=Math.floor(a),f=a-j;
+  const a=Math.max(0,Math.min(6.999,val/2)),j=Math.floor(a),f=a-j;
   if(!west){
    const x=(k%width)/scale-200-121.7,z=Math.floor(k/width)/scale-200-132.8;
    if(Math.abs(.179*x+.984*z)<16.75&&Math.abs(.984*x-.179*z)<31.4)cover[k]=1
@@ -5139,7 +6284,7 @@ function draw(w){
  text(west?'朝向与校内标注图一致，图上方为 W8、W10 方向。箭头仅覆盖上坡段。':'正北朝上。深灰色表示建筑投影，浅灰色表示地面范围以外或缺少数据的位置。',46,111,25,muted);
  text('石鼓山本部     /     模型坐标 Y · 米',2114,59,27,muted,600,'right');
  for(const [code,pos] of buildings){
-  if(west&&!code.startsWith('W'))continue;
+  if(west&&!/^W[0-9]/.test(code))continue;
   tag(code,pos.x,pos.z)
  }
  const right=west?1605:1500;
@@ -5148,19 +6293,29 @@ function draw(w){
  const sw=west?68:81;
  for(let j=0;j<8;j++){
   ctx.fillStyle=palette[j];ctx.fillRect(right+sw*j,232,sw,33);
-  text(String(j),right+sw*(j+.5),292,24,ink,600,'center')
+  text(String(2*j),right+sw*(j+.5),292,24,ink,600,'center')
  }
  text('深灰色为建筑投影，读数为模型相对高度。',right,350,23,muted);
  text('楼顶、树冠与装饰连廊不计入地面。',right,387,23,muted);
  if(west){
-  text('五条坡道',right,478,33,ink,700);
+  text('楼间坡道与挡墙',right,478,33,ink,700);
   for(const [u,v,label] of [[-55.5,-65.5,'地理生物园'],[-75,-65.6,'石墓']]){
    const [a,b]=project(...westPoint(u,v));
    ctx.fillStyle='#31594d';ctx.fillRect(px+a-41,py+b-8,82,16);
    text(label,px+a,py+b+29,20,ink,700,'center')
   }
   text('道路',right,542,23,muted);text('坡长',right+278,542,23,muted,500,'right');text('平均坡度',right+473,542,23,muted,500,'right');
-  ramps.forEach(({v,start,end},j)=>{
+  ramps.forEach(({v,start,end,wall},j)=>{
+   if(wall){
+    const [x,y]=project(...westPoint(-wall,v)),row=596+79*j;
+    line(px+x-38,py+y,px+x+38,py+y,red,6);
+    tag(String(j+1),...westPoint(-wall+4,v),red,22);
+    line(right,row-32,2112,row-32,'#cad6d0');
+    text('4',right,row,25,red,700);
+    text('W5–W6',right+44,row,25,ink,600);
+    text('挡墙',right+278,row,26,ink,600,'right');
+    text('不通行',right+473,row,24,ink,600,'right');return
+   }
    const [x,y]=project(...westPoint(-start,v)),[a,b]=project(...westPoint(-end,v));
    const xx=x+px,yy=y+py,by=b+py;
    line(xx,yy,xx,by+7,'white',13);line(xx,yy,xx,by+7,red,6);
@@ -5173,16 +6328,20 @@ function draw(w){
    text((end-start)+' m',right+278,row,26,ink,600,'right');
    text((300/(end-start)).toFixed(1)+'%',right+473,row,26,ink,600,'right')
   });
-  text('坡脚  3.58 m      →      坡顶  6.58 m',right,1010,26,red,700);
-  text('各段高差按 3 米建模。坡段长度依据',right,1083,23,muted);
+  text('坡脚  10.80 m      →      坡顶  13.80 m',right,1010,26,red,700);
+  text('楼间高差按 3 米建模。坡段长度依据',right,1083,23,muted);
   text('校内标注估计，现场长度待核验。',right,1120,23,muted);
-  text('W2 与 W3 间的路面宽 6 米。',right,1194,24,ink,600);
+  text('知行楼前设楼梯，连廊下为挡墙。',right,1194,24,ink,600);
   text('W6 与 W7 之间的平路延伸至短坡前。',right,1235,23,muted);
   text('沿路剖面   /   从下方入口向 W8、W10 方向行进',45,1415,25,ink,700);
-  ramps.forEach(({start,end},j)=>{
+  ramps.forEach(({start,end,wall},j)=>{
    const x=45+j*310;
    text((j+1)+'    W'+(j+2)+'–W'+(j+3),x,1466,22,ink,600);
    line(x,1554,x+270,1554,'#cddbd4',2);
+   if(wall){
+    const a=x+3.5*(wall-44);
+    line(x,1548,a,1548,ink,4);line(a,1548,a,1499,red,5);line(a,1499,x+266,1499,ink,4);return
+   }
    const p=x+3.5*(start-44),q=x+3.5*(end-44);
    line(x,1548,p,1548,ink,4);line(p,1548,q,1499,red,5);line(q,1499,x+266,1499,ink,4)
   })
@@ -5190,7 +6349,7 @@ function draw(w){
   text('地面取样点',right,491,32,ink,700);
   const route=westGround.userData.orchardPath;
   const mid=route.findIndex(([,v])=>v===-52);
-  const points=[['北门通道',-83.79,-150.41],['教师宿舍北侧',-145,-96],['地球仪广场',69,-70],['田径场草坪',120,21],['南开门',58.2,156.3],['西南宿舍前',-138,158],['长坡中段',...westPoint(-81,69.5)],['短坡下方',...westPoint(-86,99)],['花果园坡道中段',...westPoint(...route[mid])]];
+  const points=[['北门通道',-83.79,-150.41],['教师宿舍北侧',-145,-96],['地球仪广场',69,-70],['田径场草坪',120,21],['南开门',58.2,156.3],['西南宿舍前',-138,158],['宿舍内院',...westPoint(-81,69.5)],['短坡下方',...westPoint(-86,99)],['花果园坡道中段',...westPoint(...route[mid])]];
   points.forEach(([label,x,z],j)=>{
    const [a,b]=project(x,z),n=Math.floor(a)+width*Math.floor(b),row=572+j*84;
    tag(String(j+1),x,z,red,22);
@@ -5199,7 +6358,7 @@ function draw(w){
    line(right,row+40,2104,row+40,'#ccd9d2')
   });
   text('花果园坡道  /  路宽约 5 米',right,1310,25,ink,600);
-  text('从 W12 经圆岛前往 W9，地面升高约 6.1 米。',right,1355,24,muted);
+  text('圆岛后上陡坡，楼梯口转缓，总升高约 13.3 米。',right,1355,24,muted);
   for(const [start,end] of [[0,mid-8],[mid+8,route.length-1]]){
    for(const [col,w] of [['#fffdf4',9],[red,4]]){
     ctx.beginPath();
